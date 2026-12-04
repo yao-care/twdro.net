@@ -2,7 +2,7 @@ title: 2026 第三屆臺灣教育科技盃無人機足球全國公開賽
 subtitle: 分菁英組（曾獲校際級以上前三名）與新秀組；縣市推薦且通過資格審查的隊伍直接參賽，餘額開放一般隊伍打資格賽晉級
 event_series: 臺灣教育科技盃無人機足球
 level: 全國
-status: announced
+status: completed
 event_type: 全國公開賽
 organizer: 台北市電腦商業同業公會（賽事官網著作權標示：奧斯丁國際・臺灣教育科技展）
 organizer_slugs:
@@ -31,4 +31,11 @@ sources:
     publisher: 嘉義縣立民和國民中學
     published_at: "2026-07-22"
     retrieved_at: "2026-08-27"
+    trust_level: A
+  - type: organizer_announcement
+    title: 獲獎名單公告（本屆已於 11 月 15 日圓滿落幕，四組共 27 筆獲獎紀錄）
+    url: https://2026tda.netlify.app/news
+    publisher: 臺灣教育科技盃無人機足球全國公開賽官方網站
+    published_at: "2026-11-16"
+    retrieved_at: "2026-12-04"
     trust_level: A
