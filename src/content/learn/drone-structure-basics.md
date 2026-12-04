@@ -1,7 +1,7 @@
 ---
-title: 球機的基本結構
+title: 無人機足球球機構造：防護框、螺旋槳、電池與 fail-safe
 category: equipment
-description: 認識無人機足球球機的防護框、動力系統與安全機制。
+description: 無人機足球的球機由哪些零件組成：球形防護框只能用塑膠或複合材料、螺旋槳最大 3 吋、電池最高 4S，還要有斷訊就停馬達的 fail-safe，少一項就過不了檢錄。
 order: 9
 updated_at: "2026-07-22"
 ---
