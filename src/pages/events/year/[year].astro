@@ -88,6 +88,31 @@ const rows = events.map((e) => {
   };
 });
 
+// 各系列的組別與時程（2026-12-07）：Bing 上已有「總統盃大專組時間」「天穹盃全國賽」這類
+// 以系列＋組別＋時間發問的查詢（pm 12/07 實查 Bing Webmaster）。上面的一覽是依日期排，
+// 這裡改依系列分組，每個系列一個錨點，讓「某系列今年何時、有哪些組別」能直接跳到。
+// 一樣只取 events 既有欄位；沒有系列的歸「其他賽事」，不推測歸屬。
+const OTHER_SERIES = '其他賽事';
+const seriesGroups = [...rows.reduce((m, row) => {
+  const ev = events.find((e) => e.id === row.id)!;
+  const key = ev.data.event_series || OTHER_SERIES;
+  if (!m.has(key)) m.set(key, []);
+  m.get(key)!.push({
+    ...row,
+    regWindow: [ev.data.schedule.registration_start, ev.data.schedule.registration_end].some(Boolean)
+      ? `${ev.data.schedule.registration_start ?? '—'} ～ ${ev.data.schedule.registration_end ?? '—'}`
+      : '',
+  });
+  return m;
+}, new Map<string, (typeof rows[number] & { regWindow: string })[]>())]
+  .map(([name, items]) => ({
+    name,
+    anchor: `series-${name.replace(/\s+/g, "-")}`,
+    items: items.slice().sort((a, b) => (events.find((e) => e.id === a.id)!.data.schedule.event_start ?? '')
+      .localeCompare(events.find((e) => e.id === b.id)!.data.schedule.event_start ?? '')),
+  }))
+  .sort((a, b) => (a.name === OTHER_SERIES ? 1 : b.name === OTHER_SERIES ? -1 : b.items.length - a.items.length || a.name.localeCompare(b.name, 'zh-Hant')));
+
 const jsonld = collectionPageJsonLd({
   name: `${year} 年無人機足球比賽總表`,
   url: `https://twdro.net${aggHref('/events/year/', year)}`,
@@ -116,6 +141,15 @@ const crumbs = breadcrumbJsonLd([
         <><a href={url(aggHref('/events/year/', y))} style={`display:inline-block;padding:.25rem .8rem;margin-right:.5rem;border-radius:999px;border:1px solid var(--color-border)${y === year ? ';background:var(--color-surface-muted);font-weight:700' : ''}`}>{y}</a></>
       ))}
     </p>
+  )}
+
+  {seriesGroups.length > 1 && (
+    <nav aria-label={`${year} 年賽事系列`} style="margin:0 0 20px;line-height:2">
+      <span style="font-weight:650;margin-right:.5rem">依系列跳到時程與組別：</span>
+      {seriesGroups.map((g) => (
+        <><a href={`#${g.anchor}`} style="display:inline-block;padding:.2rem .7rem;margin:0 .4rem .2rem 0;border:1px solid var(--color-border);border-radius:999px">{g.name}</a></>
+      ))}
+    </nav>
   )}
 
   <section style="margin-bottom:32px">
@@ -152,6 +186,41 @@ const crumbs = breadcrumbJsonLd([
             )}
           </ul>
         </article>
+      ))}
+    </div>
+  </section>
+
+  <section style="margin-bottom:32px">
+    <h2 style="margin:0 0 6px">{year} 年各系列時程與組別</h2>
+    <p style="margin:0 0 16px;color:var(--color-text-muted)">同一份資料依賽事系列分組、系列內依日期先後排列；報名期間與組別照主辦公告原文，查不到的留「—」。</p>
+    <div style="display:grid;gap:16px">
+      {seriesGroups.map((g) => (
+        <section class="panel" id={g.anchor} style="margin:0">
+          <h3 style="margin:0 0 10px;font-size:1.08rem">{`${year} ${g.name}`}（{g.items.length} 場）</h3>
+          <div style="overflow-x:auto">
+            <table style="width:100%;border-collapse:collapse;font-size:.95rem">
+              <thead><tr>
+                <th style="text-align:left;padding:6px 8px;border-bottom:1px solid var(--color-border)">比賽日期</th>
+                <th style="text-align:left;padding:6px 8px;border-bottom:1px solid var(--color-border)">賽事</th>
+                <th style="text-align:left;padding:6px 8px;border-bottom:1px solid var(--color-border)">組別</th>
+                <th style="text-align:left;padding:6px 8px;border-bottom:1px solid var(--color-border)">報名期間</th>
+              </tr></thead>
+              <tbody>
+                {g.items.map((it) => (
+                  <tr>
+                    <td style="padding:6px 8px;border-bottom:1px solid var(--color-border);white-space:nowrap">{it.date}</td>
+                    <td style="padding:6px 8px;border-bottom:1px solid var(--color-border)"><a href={`#${it.id}`}>{it.title}</a></td>
+                    <td style="padding:6px 8px;border-bottom:1px solid var(--color-border)">{it.division || '—'}</td>
+                    <td style="padding:6px 8px;border-bottom:1px solid var(--color-border)">{it.regWindow || '—'}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+          {g.name !== OTHER_SERIES && (
+            <p style="margin:10px 0 0"><a href={url(aggHref('/events/series/', g.name))}>{g.name} 歷年賽事 →</a></p>
+          )}
+        </section>
       ))}
     </div>
   </section>

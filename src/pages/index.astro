@@ -4,6 +4,7 @@ import BaseLayout from '../layouts/BaseLayout.astro';
 import EventCard from '../components/EventCard.astro';
 import { url } from '../lib/url';
 import { isPublicEvent } from '../lib/enums';
+import { yearOf, aggHref } from '../lib/aggregate.mjs';
 import { siteGraphJsonLd } from '../lib/jsonld';
 
 const siteGraph = siteGraphJsonLd();
@@ -32,6 +33,13 @@ const seriesCount = new Set(events.map((e) => e.data.event_series).filter(Boolea
 const twEvents = events.filter((e) => !e.data.country);
 const intlEvents = events.filter((e) => e.data.country);
 const eventCityCount = new Set(twEvents.map((e) => e.data.schedule.city).filter(Boolean)).size;
+
+// 年度總表直連（2026-12-07）：單場頁 noindex 後，搜尋改由 /events/year/<年>/ 承接（見 src/lib/noindex.mjs），
+// 但 12/07 pm 實查 URL Inspection，年度總表「已發現未收錄」、從沒被爬過——當時只有 /events/ 連過去。
+// 首頁是 Google 最常爬的頁，從這裡直連、錨文字用搜尋者實際打的「<年> 無人機足球比賽」。
+// 年份取自資料，不寫死。
+const eventYears = [...new Set(events.map((e) => yearOf(e.data.schedule.event_start)).filter((y): y is string => !!y))]
+  .sort((a, b) => b.localeCompare(a));
 
 // 新手入門捷徑：把已索引首頁的連結權重導向旗艦教學頁與新教育文。
 const starterLinks = [
@@ -93,6 +101,14 @@ const tools = [
         <a class="card-link" href={url('/teams')}><span class="name">台灣隊伍名錄</span><span class="meta">學校與俱樂部隊伍</span></a>
         <a class="card-link" href={url('/venues')}><span class="name">練習與比賽場地</span><span class="meta">全台場館與地圖資料</span></a>
       </div>
+      {eventYears.length > 0 && (
+        <p style="margin:16px 0 0;line-height:2">
+          <span style="font-weight:650;margin-right:.5rem">各年度比賽總表：</span>
+          {eventYears.map((y) => (
+            <><a href={url(aggHref('/events/year/', y))} style="display:inline-block;padding:.2rem .8rem;margin:0 .5rem .2rem 0;border:1px solid var(--color-border);border-radius:999px">{y} 無人機足球比賽</a></>
+          ))}
+        </p>
+      )}
     </section>
 
     <section style="margin-bottom:56px">
