@@ -4,7 +4,7 @@ model: SOEASY 空中足球無人機 20CM（BALKIN V2.0）
 diameter_mm: 200
 weight_g: 105
 battery_voltage: 2S 450mAh
-list_price: NT$5,000（零售價；官網優惠價 NT$4,500。DIY 材料包，需自行組裝；2026-12-07 查詢時標示缺貨中）
+list_price: NT$5,000（官網商品「SOEASY空中足球無人機套件組(20CM)(DIY材料包)」零售價，優惠價 NT$4,500；需自行組裝，規格說明對應韓國 BALKIN V2.0，非 BALKIN 原廠售價；2026-12-07 查詢時缺貨）
 sources:
   - type: vendor_listing
     title: 首羿國際 創意足球無人機
