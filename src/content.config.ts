@@ -1,11 +1,12 @@
-import { defineCollection, z } from 'astro:content';
+import { defineCollection } from 'astro:content';
+import { z } from 'astro/zod';
 import { glob } from 'astro/loaders';
 import { EVENT_STATUS, VERIFICATION, TRUST_LEVEL, RULE_SYSTEM, LEARN_CATEGORY } from './lib/enums';
 
 const sourceSchema = z.object({
   type: z.string(),
   title: z.string().optional(),
-  url: z.string().url(),
+  url: z.url(),
   publisher: z.string().optional(),
   published_at: z.string().optional(),
   retrieved_at: z.string().optional(),
@@ -77,7 +78,7 @@ const events = defineCollection({
     country: z.string().optional(),
     rule_system: z.enum(RULE_SYSTEM),
     rulebook: z.string().optional(),        // 對應 rulebooks 的 slug
-    registration_url: z.string().url().optional(),
+    registration_url: z.url().optional(),
     schedule: z.object({
       registration_start: z.string().optional(),
       registration_end: z.string().optional(),
@@ -142,7 +143,7 @@ const rulebooks = defineCollection({
     language: z.string().default('zh-Hant'),
     published_at: z.string().optional(),
     effective_from: z.string().optional(),
-    source_document_url: z.string().url().optional(),
+    source_document_url: z.url().optional(),
     official_translation: z.boolean().default(false),
     competition_spec: z.object({
       drone_diameter_mm: z.number().optional(),
@@ -240,7 +241,7 @@ const organizations = defineCollection({
     // 都不在收錄裡——讀者看得到規則卻查不到規則是誰訂的。加國際組織就需要區分所在國，
     // 只有 city 會讓「洛桑」「首爾」看起來像臺灣的縣市。臺灣單位不填此欄，顯示不變。
     country: z.string().optional(),
-    website: z.string().url().optional(),
+    website: z.url().optional(),
     // 2026-08-03 加：SERP 實查發現「臺灣哪裡有無人機足球課／營隊」沒有任何人在維護清單
     // （業者各自為政），而本站已經在收錄這些單位了，只差沒說它們開什麼。
     // 一行一項，照原文寫（例：「無人機足球競技體驗營：3 或 6 小時，6–20 人」）。
@@ -282,7 +283,7 @@ const news = defineCollection({
     title: z.string(),
     date: z.string(),
     summary: z.string().optional(),
-    source_url: z.string().url().optional(),
+    source_url: z.url().optional(),
     source_publisher: z.string().optional(),
   }),
 });

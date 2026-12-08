@@ -24,6 +24,9 @@ export default defineConfig({
     '/teams/school/南投縣立埔里國中/': '/teams/school/埔里國中/',
   },
   trailingSlash: 'always',
+  // Astro 7 把 compressHTML 預設改成 'jsx'（行內元素間的空白會被吃掉，正文文字會變）。
+  // 維持 Astro 5/6 的壓縮行為，套件升級不得改動頁面輸出。
+  compressHTML: true,
   build: { format: 'directory' },
   integrations: [
     sitemap({
