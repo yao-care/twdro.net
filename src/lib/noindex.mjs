@@ -14,6 +14,14 @@
  * 判定在建置產物上做（scripts/apply-noindex.mjs），不在模板裡做：賽事系列頁要不要收錄
  * 是看它實際印出多少正文，而正文長度只有產出 HTML 之後才量得到。sitemap 排除與頁面
  * noindex 由同一支腳本同時處理，兩邊不會各說各話（scripts/check-sitemap-noindex.mjs 再守一次）。
+ *
+ * 2026-12-19 用戶當面決定：這份規則判出來的 noindex **只對 Google**（<meta name="googlebot">），
+ * Bing／Yahoo／其他引擎照常收錄。依據是當天的 Bing 診斷：這站 Google 28 天 0 點擊、流量幾乎全靠 Bing，
+ * 而被擋的單場賽事頁／場館頁在 Bing 排前幾名、約占 Bing 點擊一成——擋全部引擎等於只損失 Bing。
+ * 主 sitemap（sitemap-0.xml，robots.txt 指的那份，Google 讀）照舊不放這些頁；另產一份
+ * sitemap-bing.xml（主 sitemap＋這些頁），不寫進 robots.txt，只在 Bing Webmaster 提交
+ * （seo-ops/bin/bing-webmaster.mjs --submit-sitemap），IndexNow 也改讀它。做法比照 kho.tw、bansik.tw。
+ * 本來就不該被任何引擎收的頁（Astro 轉址殼頁自帶的 robots noindex、robots.txt 擋的 /search/）不在這份規則內，維持原樣。
  */
 
 /** 這些前綴底下的明細頁一律 noindex（前綴本身若是 hub 頁則不算）。 */
@@ -86,11 +94,12 @@ export function decideNoindex(pathname, html, { eventPaths } = {}) {
   return { noindex: false, reason: '' };
 }
 
-export const NOINDEX_META = '<meta name="robots" content="noindex,follow">';
+/** 只對 Google noindex（2026-12-19 起，理由見檔頭）。要擋全部引擎才用 name="robots"。 */
+export const NOINDEX_META = '<meta name="googlebot" content="noindex,follow">';
 
-/** 在 <head> 開頭插入 noindex meta；已有 robots meta 的頁不重複插。 */
+/** 在 <head> 開頭插入 noindex meta；已有 robots／googlebot meta 的頁不重複插（轉址殼頁自帶 robots noindex，不必再疊）。 */
 export function injectNoindex(html) {
-  if (/<meta[^>]+name=["']?robots["']?/i.test(html)) return html;
+  if (/<meta[^>]+name=["']?(?:robots|googlebot)["']?/i.test(html)) return html;
   return html.replace(/<head([^>]*)>/i, `<head$1>${NOINDEX_META}`);
 }
 
@@ -106,4 +115,24 @@ export function pruneSitemap(xml, pathnames) {
     return block;
   });
   return { xml: out, removed };
+}
+
+/**
+ * Bing 版 sitemap：傳入「修剪前」的主 sitemap XML（可多份），回傳一份含全部 <url> 的 urlset。
+ * 主 sitemap 修剪掉的正是只對 Google noindex 的頁，所以修剪前的全集就是 Bing 該看到的清單（lastmod 也一併帶著）。
+ */
+export function bingSitemap(xmls) {
+  const seen = new Set();
+  const blocks = [];
+  let open = '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">';
+  for (const xml of xmls) {
+    open = xml.match(/<urlset[^>]*>/)?.[0] ?? open;
+    for (const block of xml.match(/<url>[\s\S]*?<\/url>/g) ?? []) {
+      const loc = block.match(/<loc>([^<]+)<\/loc>/)?.[1];
+      if (!loc || seen.has(loc)) continue;
+      seen.add(loc);
+      blocks.push(block);
+    }
+  }
+  return { xml: `<?xml version="1.0" encoding="UTF-8"?>${open}${blocks.join('')}</urlset>`, count: blocks.length };
 }

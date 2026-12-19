@@ -146,12 +146,25 @@ node scripts/check-content-budget.mjs # 內容預算守門
 
 ### 單場賽事頁不收錄，搜尋集中到年度賽事總表（2026-11-15 用戶拍板）
 
-`/events/<賽事 id>/` 一律 `noindex,follow` 並移出 sitemap；頁面、網址、站內連結照留。承接搜尋的是
+`/events/<賽事 id>/` 一律 `noindex,follow` 並移出主 sitemap；頁面、網址、站內連結照留。承接搜尋的是
 年度總表 `/events/year/<年>/`（與 `/events/` hub）：保持收錄，逐場列日期、地點、主辦、組別、成績或報名連結。
 **原因**：單場頁絕大多數長期零曝光，一場一頁把爬取與評價切得太碎，而搜尋者打的是「無人機足球比賽＋年份」
 這類清單型查詢。規則在 `src/lib/noindex.mjs`（`eventDetailPaths`），守門在 `tests/noindex.test.ts`。
 現況用 `node scripts/apply-noindex.mjs --report dist` 看判定、用上面的 sitemap 分區指令看分佈；
 零曝光比例看 seo-ops 週報的「頁型 × 90 天零曝光盤點」。
+
+### 稀薄頁的 noindex 只對 Google，Bing 照收（2026-12-19 用戶當面決定）
+
+`src/lib/noindex.mjs` 判出來的頁（單場賽事頁、場館明細、學校隊伍頁、縣市彙整頁、正文不足的系列頁）
+只輸出 `<meta name="googlebot" content="noindex,follow">`，**不下通用的 `robots` noindex**。
+**原因**：這站 Google 幾乎沒流量、搜尋進站靠 Bing，被擋的賽事／場館頁在 Bing 排前幾名；擋全部引擎等於只損失 Bing。
+- 主 sitemap（`sitemap-0.xml`，robots.txt 指的那份）照舊不放這些頁；另產 `sitemap-bing.xml`（主 sitemap＋這些頁），
+  **不寫進 robots.txt**（Google 也讀），只在 Bing Webmaster 提交：
+  `node /mnt/customers/seo-ops/bin/bing-webmaster.mjs --submit-sitemap https://twdro.net/ https://twdro.net/sitemap-bing.xml`。
+  IndexNow（`scripts/indexnow-submit.mjs`）也改讀這份。
+- 維持全引擎不收的：Astro 轉址殼頁（自帶 `robots noindex`）、`/search/`（robots.txt 擋爬）。
+- 守門：`tests/noindex.test.ts`（meta 改回 `robots` 會紅）、`scripts/check-sitemap-noindex.mjs`（主 sitemap 不得有任何 noindex 頁；Bing 版只擋 `robots` noindex）。
+- 查線上：`curl -s https://twdro.net/venues/<slug>/ | grep -o '<meta name="[a-z]*" content="noindex[^"]*"'`
 
 ### `scripts/index-watch.mjs` — 收錄狀態監測
 

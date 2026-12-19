@@ -1,10 +1,10 @@
-// 稀薄頁 noindex＋移出 sitemap（建置後執行，接在 astro build 之後）。
+// 稀薄頁 noindex（只對 Google，meta googlebot）＋移出主 sitemap＋另產 sitemap-bing.xml（建置後執行，接在 astro build 之後）。
 // 規則與理由見 src/lib/noindex.mjs。
 // 用法：node scripts/apply-noindex.mjs [dist 目錄，預設 dist]
 //       node scripts/apply-noindex.mjs --report [dist]   只列判定結果，不改檔
 import { readFileSync, writeFileSync, readdirSync, existsSync, statSync } from 'node:fs';
 import { join, relative, sep } from 'node:path';
-import { decideNoindex, injectNoindex, pruneSitemap, eventDetailPaths, readEventIds } from '../src/lib/noindex.mjs';
+import { decideNoindex, injectNoindex, pruneSitemap, bingSitemap, eventDetailPaths, readEventIds } from '../src/lib/noindex.mjs';
 
 const args = process.argv.slice(2);
 const reportOnly = args.includes('--report');
@@ -38,12 +38,22 @@ for (const file of htmlFiles(dist)) {
 }
 
 let removed = 0;
+let bingCount = 0;
 if (!reportOnly) {
-  for (const f of readdirSync(dist).filter((n) => /^sitemap-\d+\.xml$/.test(n))) {
+  const originals = [];
+  for (const f of readdirSync(dist).filter((n) => /^sitemap-\d+\.xml$/.test(n)).sort()) {
     const p = join(dist, f);
-    const r = pruneSitemap(readFileSync(p, 'utf8'), noindexPaths);
+    const xml = readFileSync(p, 'utf8');
+    originals.push(xml);
+    const r = pruneSitemap(xml, noindexPaths);
     removed += r.removed;
     writeFileSync(p, r.xml);
   }
+  // 重跑保護：主 sitemap 已經修剪過（removed 為 0 而有 noindex 頁）時，修剪前的全集已經不在，不覆寫既有的 Bing 版。
+  if (removed > 0 || noindexPaths.size === 0 || !existsSync(join(dist, 'sitemap-bing.xml'))) {
+    const b = bingSitemap(originals);
+    bingCount = b.count;
+    writeFileSync(join(dist, 'sitemap-bing.xml'), b.xml);
+  }
 }
-console.log(`[noindex] ${noindexPaths.size} 頁 noindex${reportOnly ? '（report，未改檔）' : `，sitemap 移除 ${removed} 筆`}；依字數保留 ${kept.length} 頁`);
+console.log(`[noindex] ${noindexPaths.size} 頁只對 Google noindex${reportOnly ? '（report，未改檔）' : `，主 sitemap 移除 ${removed} 筆，sitemap-bing.xml ${bingCount} 筆`}；依字數保留 ${kept.length} 頁`);

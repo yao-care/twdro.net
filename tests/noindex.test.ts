@@ -2,7 +2,7 @@ import { existsSync, readFileSync, readdirSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, it, expect } from 'vitest';
 import {
-  NOINDEX_PREFIXES, MEASURED_PREFIXES, decideNoindex, injectNoindex, pruneSitemap, mainTextLength,
+  NOINDEX_PREFIXES, MEASURED_PREFIXES, decideNoindex, injectNoindex, pruneSitemap, mainTextLength, bingSitemap,
 } from '../src/lib/noindex.mjs';
 
 // 稀薄頁 noindex＋移出 sitemap 的守門（規則與 2026-10-14 拍板理由見 src/lib/noindex.mjs）。
@@ -29,10 +29,23 @@ describe('decideNoindex（純函式）', () => {
   it('正文只量 <main>，不算 script／style 與標籤', () => {
     expect(mainTextLength('<nav>導覽很多字</nav><main><p>四個字啊</p><script>var x=1</script></main>')).toBe(4);
   });
-  it('injectNoindex 用 noindex,follow，且不重複插', () => {
+  // 2026-12-19 用戶決定：這份規則的 noindex 只對 Google，Bing 照收（理由見 src/lib/noindex.mjs 檔頭）。
+  // 要防的退化：有人把 meta 改回 name="robots"，Bing 的流量就安靜地沒了。
+  it('injectNoindex 只對 Google（meta googlebot noindex,follow），不下通用 robots，且不重複插', () => {
     const once = injectNoindex('<html><head><title>t</title></head></html>');
-    expect(once).toContain('<meta name="robots" content="noindex,follow">');
+    expect(once).toContain('<meta name="googlebot" content="noindex,follow">');
+    expect(once).not.toMatch(/<meta[^>]+name="robots"/i);
     expect(injectNoindex(once)).toBe(once);
+  });
+  it('已帶 robots noindex 的頁（轉址殼頁）維持原樣，不改成 googlebot-only', () => {
+    const shell = '<html><head><meta name="robots" content="noindex"><meta http-equiv="refresh" content="0;url=/x/"></head></html>';
+    expect(injectNoindex(shell)).toBe(shell);
+  });
+  it('bingSitemap 保留修剪前的全部網址與 lastmod，重複的只留一筆', () => {
+    const xml = '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"><url><loc>https://twdro.net/venues/a/</loc><lastmod>2026-12-01T00:00:00.000Z</lastmod></url><url><loc>https://twdro.net/venues/</loc></url></urlset>';
+    const r = bingSitemap([xml, xml]);
+    expect(r.count).toBe(2);
+    expect(r.xml).toContain('<loc>https://twdro.net/venues/a/</loc><lastmod>2026-12-01T00:00:00.000Z</lastmod>');
   });
   it('pruneSitemap 依解碼後路徑移除', () => {
     const xml = `<urlset><url><loc>https://twdro.net/venues/a/</loc></url><url><loc>https://twdro.net/events/series/${encodeURIComponent('草屯鎮長盃')}/</loc></url><url><loc>https://twdro.net/venues/</loc></url></urlset>`;
@@ -62,11 +75,28 @@ describe('建置產物', () => {
     }
   });
 
-  it.skipIf(!hasDist)('場館明細頁帶 noindex,follow', () => {
+  it.skipIf(!hasDist)('場館明細頁只對 Google noindex,follow', () => {
     const dir = join(DIST, 'venues');
     const slug = readdirSync(dir).find((n) => existsSync(join(dir, n, 'index.html')) && !/<meta http-equiv="refresh"/.test(readFileSync(join(dir, n, 'index.html'), 'utf8')));
     expect(slug).toBeTruthy();
-    expect(readFileSync(join(dir, slug!, 'index.html'), 'utf8')).toContain('<meta name="robots" content="noindex,follow">');
+    const html = readFileSync(join(dir, slug!, 'index.html'), 'utf8');
+    expect(html).toContain('<meta name="googlebot" content="noindex,follow">');
+    expect(html).not.toMatch(/<meta[^>]+name="robots"[^>]+noindex/i);
+  });
+
+  it.skipIf(!hasDist)('sitemap-bing.xml＝主 sitemap＋只對 Google noindex 的頁，且不寫進 robots.txt', () => {
+    const bing = [...readFileSync(join(DIST, 'sitemap-bing.xml'), 'utf8').matchAll(/<loc>([^<]+)<\/loc>/g)]
+      .map((m) => decodeURIComponent(new URL(m[1]).pathname));
+    for (const p of locs) expect(bing, p).toContain(p);
+    const extra = bing.filter((p) => !locs.includes(p));
+    expect(extra.length).toBeGreaterThan(0);
+    for (const p of extra) {
+      const html = readFileSync(join(DIST, p.slice(1), 'index.html'), 'utf8');
+      expect(html, p).toContain('<meta name="googlebot" content="noindex,follow">');
+      expect(html, p).not.toMatch(/<meta[^>]+name="robots"[^>]+noindex/i);
+    }
+    // Google 也讀 robots.txt；Bing 版只在 Bing Webmaster 提交
+    expect(readFileSync('public/robots.txt', 'utf8')).not.toContain('sitemap-bing');
   });
 
   it.skipIf(!hasDist)('首頁承接核心字，並連到天穹盃（無人機飛球）介紹', () => {
@@ -114,11 +144,12 @@ describe('建置產物：單場賽事頁與年度總表', () => {
   const builtEvents = eventIds.filter((id) => existsSync(join(DIST, 'events', id, 'index.html')));
   const years = hasDist ? readdirSync(join(DIST, 'events', 'year')).filter((y) => /^\d{4}$/.test(y)) : [];
 
-  it.skipIf(!hasDist)('每一個單場賽事頁都帶 noindex,follow，且不在 sitemap', () => {
+  it.skipIf(!hasDist)('每一個單場賽事頁都只對 Google noindex,follow，且不在主 sitemap', () => {
     expect(builtEvents.length).toBeGreaterThan(0);
     for (const id of builtEvents) {
       const html = readFileSync(join(DIST, 'events', id, 'index.html'), 'utf8');
-      expect(html, id).toContain('<meta name="robots" content="noindex,follow">');
+      expect(html, id).toContain('<meta name="googlebot" content="noindex,follow">');
+      expect(html, id).not.toMatch(/<meta[^>]+name="robots"[^>]+noindex/i);
       expect(locs, id).not.toContain(`/events/${id}/`);
     }
   });
@@ -128,7 +159,7 @@ describe('建置產物：單場賽事頁與年度總表', () => {
     for (const p of ['/events/', ...years.map((y) => `/events/year/${y}/`)]) {
       expect(locs, p).toContain(p);
       const html = readFileSync(join(DIST, p.slice(1), 'index.html'), 'utf8');
-      expect(html, p).not.toMatch(/<meta[^>]+name="robots"[^>]+noindex/i);
+      expect(html, p).not.toMatch(/<meta[^>]+name="(?:robots|googlebot)"[^>]+noindex/i);
     }
   });
 

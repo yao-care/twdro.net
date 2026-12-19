@@ -32,8 +32,10 @@ import { pathToFileURL } from 'node:url';
 const HOST = 'twdro.net';
 const KEY = 'be644c81fe9010bea60de485d1544bf2';
 const KEY_LOCATION = `https://${HOST}/${KEY}.txt`;
-const LOCAL_SITEMAP = 'dist/sitemap-0.xml';
-const LIVE_SITEMAP = `https://${HOST}/sitemap-0.xml`;
+// 2026-12-19 起讀 sitemap-bing.xml（主 sitemap＋只對 Google noindex 的頁，見 src/lib/noindex.mjs 檔頭）：
+// IndexNow 的收件人是 Bing 這一側，那些頁對 Bing 是要收錄的，改了也該通知。
+const LOCAL_SITEMAP = 'dist/sitemap-bing.xml';
+const LIVE_SITEMAP = `https://${HOST}/sitemap-bing.xml`;
 const RECENT_DAYS = 3;
 const ENDPOINT = 'https://api.indexnow.org/indexnow';
 

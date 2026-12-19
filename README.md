@@ -121,6 +121,9 @@ node scripts/check-event-status.mjs   # 有問題則 exit 1
   2026-08-30 改的：舊規則會讓每次部署都把同一批網址重推一次，當天兩次部署各推了 106／105 筆。
   金鑰檔 `public/be644c81fe9010bea60de485d1544bf2.txt` 必須隨站部署，刪掉推送會全部失效。
   本機驗證：`node scripts/indexnow-submit.mjs --local --dry-run`。
+- **稀薄頁只對 Google noindex**（2026-12-19）：單場賽事頁、場館明細等只下 `meta googlebot`，Bing 照收；
+  這些頁不在主 sitemap，列在 `sitemap-bing.xml`（不寫進 robots.txt，只在 Bing Webmaster 提交），IndexNow 讀的也是這份。
+  規則與理由見 `src/lib/noindex.mjs` 檔頭。
 - **Google 不參與 IndexNow**：Google 端只有 sitemap lastmod 與 Search Console 手動「要求建立索引」兩個手段。
 - 守門在 `tests/sitemap-lastmod.test.ts` 與 `tests/trailing-slash.test.ts`——這兩組各對應一次真實的收錄事故。
 - 另有兩支不在 GitHub Actions、由 seo-ops 每日 cron 呼叫的腳本：`scripts/index-watch.mjs`

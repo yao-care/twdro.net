@@ -42,7 +42,11 @@ jobs:
       # 必須在 deploy 之前抓，deploy 之後線上就已經是新版了。
       # 抓不到不擋部署（|| true）：indexnow 端看到空檔案會退回舊的 lastmod 規則。
       - name: 上線前的 sitemap 快照（給 IndexNow 比對用）
-        run: curl -sS --max-time 30 https://twdro.net/sitemap-0.xml -o previous-sitemap.xml || true
+        # 2026-12-19 起比對的是 sitemap-bing.xml（IndexNow 讀的那份）；線上還沒有它時（改版後第一次部署）
+        # 退回主 sitemap，那一次只對 Google noindex 的頁會被當成新網址推給 Bing，正是要的效果。
+        run: |
+          curl -fsS --max-time 30 https://twdro.net/sitemap-bing.xml -o previous-sitemap.xml \
+            || curl -sS --max-time 30 https://twdro.net/sitemap-0.xml -o previous-sitemap.xml || true
       - uses: actions/upload-artifact@v5
         with:
           name: previous-sitemap
