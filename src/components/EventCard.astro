@@ -65,6 +65,10 @@ const canRegister = status === 'registration_open' && registrationUrl;
     font-size: .82rem;
     font-weight: 650;
   }
+  /* display 會蓋掉瀏覽器對 [hidden] 的預設隱藏；少了這行，還沒開打的比賽也會顯示「賽期已過」。 */
+  .event-card__overdue[hidden] {
+    display: none;
+  }
 </style>
 <script>
   // 只標「還沒發生」的狀態；已結束／取消／延期的賽事賽期本來就在過去，標了是雜訊。

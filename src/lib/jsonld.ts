@@ -74,6 +74,9 @@ export interface EventInput {
   endDate?: string;
   url: string;
   locationName?: string;
+  /** 縣市、行政區（來自賽事資料的 schedule.city／district）；只有臺灣的賽事才輸出地址。 */
+  city?: string;
+  district?: string;
 }
 
 // Google 的 Event 複合式搜尋結果規範：name／startDate／location 皆為**必填**。
@@ -90,7 +93,16 @@ export function eventJsonLd(e: EventInput): Record<string, any> | null {
     ...(e.startDate ? { startDate: e.startDate } : {}),
     ...(e.endDate ? { endDate: e.endDate } : {}),
     url: e.url,
-    ...(e.locationName ? { location: { '@type': 'Place', name: e.locationName } } : {}),
+    ...(e.locationName ? { location: {
+      '@type': 'Place',
+      name: e.locationName,
+      ...(e.city && /[市縣]$/.test(e.city) ? { address: {
+        '@type': 'PostalAddress',
+        addressCountry: 'TW',
+        addressRegion: e.city,
+        ...(e.district ? { addressLocality: e.district } : {}),
+      } } : {}),
+    } } : {}),
   };
 }
 

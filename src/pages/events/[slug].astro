@@ -73,6 +73,8 @@ const jsonld = eventJsonLd({
   endDate: d.schedule.event_end,
   url: new URL(url(`/events/${event.id}`), Astro.site).toString(),
   locationName: d.schedule.venue_name,
+  city: d.schedule.city,
+  district: d.schedule.district,
 });
 
 const levels = d.eligibility.education_levels ?? [];
