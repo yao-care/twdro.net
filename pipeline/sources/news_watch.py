@@ -35,7 +35,7 @@ import yaml
 
 from pipeline.sources.base import Record
 from pipeline.sources.county_edu_news import (
-    HEADERS, TIMEOUT, TOPIC_KEYWORDS, RESULT_KEYWORDS, _hit, _parse_rss, _parse_html, _decode,
+    HEADERS, TIMEOUT, TOPIC_KEYWORDS, RESULT_KEYWORDS, _hit, _parse_rss, _parse_html, _decode, _text,
 )
 
 DEFAULT_CONFIG = os.path.join(os.path.dirname(__file__), "news_queries.yml")
@@ -53,13 +53,34 @@ GOOGLE_NEWS = (
 _CDATA_RE = re.compile(r"<!\[CDATA\[|\]\]>")
 
 
+def _parse_json(res, src: dict) -> list[dict]:
+    """公告頁自己在用的公開列表 API。欄位怎麼對應寫在來源設定裡（見 announcement_sources.yml）。"""
+    rows = res.json()
+    for key in filter(None, (src.get("items") or "").split(".")):
+        rows = rows[key]
+    out = []
+    for row in rows:
+        if src.get("embed"):
+            row = {**row, **json.loads(row[src["embed"]])}
+        title = _text(str(row.get(src["title"]) or ""))
+        if title:
+            out.append({"title": title, "link": src["link"].format(**row)})
+    return out
+
+
 class NewsWatch:
     name = "news_watch"
     out_dir = "pipeline/state/news-alerts"
+    alert_slug = ALERT_SLUG
+    default_config = DEFAULT_CONFIG
+    # True 的來源會把抓取失敗記進 fetch-health（health.py）。新聞查詢偶爾被限流是常態，不記。
+    track_failures = False
 
     def __init__(self, config_path: str | None = None, content_root: str = ".") -> None:
-        self.config_path = config_path or DEFAULT_CONFIG
+        self.config_path = config_path or self.default_config
         self.content_root = content_root
+        if self.track_failures:
+            self.failures: dict[str, str] = {}
 
     def _sources(self) -> list[dict]:
         with open(self.config_path, encoding="utf-8") as f:
@@ -68,7 +89,7 @@ class NewsWatch:
 
     def _prev(self) -> dict[str, list[dict]]:
         """上一輪各來源看過的標題，供抓取失敗時沿用（避免誤判成全新一批）。"""
-        path = os.path.join(self.content_root, self.out_dir, f"{ALERT_SLUG}.yml")
+        path = os.path.join(self.content_root, self.out_dir, f"{self.alert_slug}.yml")
         if not os.path.exists(path):
             return {}
         try:
@@ -99,8 +120,12 @@ class NewsWatch:
             try:
                 res = requests.get(self._url_for(src), timeout=TIMEOUT, headers=HEADERS)
                 res.raise_for_status()
-                items = (_parse_rss(res.content) if mode == "google_news"
-                         else _parse_html(_decode(res), src.get("link_re")))
+                if mode == "json":
+                    items = _parse_json(res, src)
+                elif mode in ("google_news", "rss"):
+                    items = _parse_rss(res.content)
+                else:
+                    items = _parse_html(_decode(res), src.get("link_re"))
                 if not items:
                     raise ValueError("解析後 0 筆（格式可能已改）")
             except Exception as exc:  # noqa: BLE001 — 單點失敗不打斷整輪
@@ -112,8 +137,12 @@ class NewsWatch:
                 # html 模式來源會夾帶導覽列連結，不篩會讓指紋天天變。
                 if not _hit(title, TOPIC_KEYWORDS):
                     continue
+                if src.get("skip_re") and re.search(src["skip_re"], it.get("link", "")):
+                    continue
                 collected.append({"source": label, "title": title, "link": it.get("link", "")})
 
+        if self.track_failures:
+            self.failures = {e["source"]: e["error"] for e in errors}
         collected.sort(key=lambda x: (x["source"], x["title"], x["link"]))
         payload = {"items": collected, "errors": sorted(errors, key=lambda x: x["source"])}
         return json.dumps(payload, ensure_ascii=False, sort_keys=True).encode("utf-8")
@@ -160,4 +189,4 @@ class NewsWatch:
             "known": [{"source": i.get("source", ""), "title": i.get("title", ""),
                        "link": i.get("link", "")} for i in items][-MAX_KNOWN:],
         }
-        return [Record(slug=ALERT_SLUG, data=data, raw=raw, free_text_fields=["new_items"])]
+        return [Record(slug=self.alert_slug, data=data, raw=raw, free_text_fields=["new_items"])]

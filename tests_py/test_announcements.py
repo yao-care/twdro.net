@@ -1,113 +1,119 @@
 import json
-import os
-from pipeline.sources.announcements import EventAnnouncements, _strip_html, _slug
+
+from pipeline.run import _load_source, run_source
+from pipeline.sources.announcements import EventAnnouncements
+
+CFG = """sources:
+  - label: 協會
+    mode: json
+    url: https://api.example/news
+    items: data.items
+    embed: content
+    title: news_title
+    link: https://example/news/{id}
+    skip_re: news/9$
+  - label: 教育網
+    mode: json
+    url: https://edu.example/list
+    title: subject
+    link: https://edu.example/news/{uuid}
+  - label: 部
+    mode: rss
+    url: https://moe.example/rss
+"""
 
 
-def _raw(pages: dict) -> bytes:
-    return json.dumps(pages).encode("utf-8")
+class Res:
+    def __init__(self, body):
+        self._b = body
+        self.content = body.encode("utf-8")
+        self.text = body
+        self.headers = {"Content-Type": "application/json; charset=utf-8"}
+
+    def raise_for_status(self):
+        if self._b == "FAIL":
+            raise RuntimeError("403")
+
+    def json(self):
+        return json.loads(self._b)
 
 
-def test_extracts_event_title_and_date_clue():
-    html = (
-        '<html><body><h2>轉知</h2>'
-        '<p>台灣無人機競技發展協會辦理「2026第二屆天穹盃無人機飛球錦標賽－台南戰」，'
-        '訂於115年7月11日舉行，請踴躍報名。</p></body></html>'
-    )
-    recs = EventAnnouncements().parse(_raw({"https://ex.edu.tw/a.php": html}))
-    assert len(recs) == 1
-    d = recs[0].data
-    assert d["title"] == "2026第二屆天穹盃無人機飛球錦標賽－台南戰"
-    assert d["status"] == "draft"
-    assert d["rule_system"] == "OTHER"
-    assert d["verification"] == "unverified"
-    assert d["sources"][0]["url"] == "https://ex.edu.tw/a.php"
-    assert "115年7月11日" in d["subtitle"]
-    assert recs[0].slug.startswith("draft-")
-    # 人名警示欄位有列出（供 CKIP scrub）
-    assert "title" in recs[0].free_text_fields
+def _news(*titles):
+    return json.dumps({"data": {"items": [
+        {"id": i, "content": json.dumps({"news_title": t})} for i, t in enumerate(titles)]}})
 
 
-def test_dedupes_same_title_across_pages():
-    html = '「2026天穹盃無人機飛球賽－新北戰」相關公告'
-    recs = EventAnnouncements().parse(_raw({
-        "https://a.edu.tw": html,
-        "https://b.edu.tw": html,
-    }))
-    assert len(recs) == 1
+def _setup(tmp_path, monkeypatch):
+    monkeypatch.chdir(tmp_path)
+    (tmp_path / "c.yml").write_text(CFG, encoding="utf-8")
+    pages = {
+        "https://api.example/news": _news("第一屆無人機足球公開賽", "會員大會"),
+        "https://edu.example/list": json.dumps([{"uuid": "u1", "subject": "無人機競賽得獎隊伍"}]),
+        "https://moe.example/rss": "<rss><channel><item><title>無關新聞</title><link>x</link></item></channel></rss>",
+    }
+    monkeypatch.setattr("requests.get", lambda u, **k: Res(pages[u]))
+
+    def run():
+        c, changed = run_source(EventAnnouncements("c.yml"), "m.json", lambda _t: [], "h.json")
+        return changed
+    return pages, run
 
 
-def test_ignores_non_event_brackets():
-    html = '<p>「校長的話」與「無人機社團招生」不是賽事，但「無人機足球錦標賽」是。</p>'
-    recs = EventAnnouncements().parse(_raw({"https://x.edu.tw": html}))
-    titles = [r.data["title"] for r in recs]
-    assert titles == ["無人機足球錦標賽"]
+def _alert(tmp_path):
+    import yaml
+    return yaml.safe_load((tmp_path / "pipeline/state/announcement-alerts/event-announcements-alert.yml")
+                          .read_text(encoding="utf-8"))
 
 
-def test_extracts_unbracketed_title():
-    # 真實學校頁常把賽事名當純標題（不加「」），也要能擷取
-    html = '<h1>第三屆臺灣教育科技盃無人機足球--新北地區公開賽</h1><p>報名自115年6月起。</p>'
-    recs = EventAnnouncements().parse(_raw({"https://www.jges.ntpc.edu.tw/x.php": html}))
-    titles = [r.data["title"] for r in recs]
-    assert "第三屆臺灣教育科技盃無人機足球--新北地區公開賽" in titles
+def test_reports_new_titles_with_public_links_and_result_flag(tmp_path, monkeypatch):
+    pages, run = _setup(tmp_path, monkeypatch)
+    assert run() is True
+    d = _alert(tmp_path)
+    assert {(i["title"], i["link"]) for i in d["new_items"]} == {
+        ("第一屆無人機足球公開賽", "https://example/news/0"),
+        ("無人機競賽得獎隊伍", "https://edu.example/news/u1")}
+    assert [i["title"] for i in d["results_candidates"]] == ["無人機競賽得獎隊伍"]
+    assert run() is False
+    pages["https://api.example/news"] = _news("第一屆無人機足球公開賽", "會員大會", "第二屆無人機足球公開賽")
+    assert run() is True
+    assert [i["title"] for i in _alert(tmp_path)["new_items"]] == ["第二屆無人機足球公開賽"]
 
 
-def test_strip_html_removes_tags():
-    assert _strip_html("<b>你好</b><br>世界") .strip() == "你好 世界"
+def test_failure_is_recorded_not_reported_as_change(tmp_path, monkeypatch):
+    """舊版三個來源頁全 404 卻一聲不吭；失敗現在要留紀錄，但不能變成「有新公告」。"""
+    pages, run = _setup(tmp_path, monkeypatch)
+    run()
+    ok = pages["https://api.example/news"]
+    pages["https://api.example/news"] = "FAIL"
+    assert run() is False
+    assert "403" in json.load(open("h.json", encoding="utf-8"))["event_announcements"]["協會"]["error"]
+    pages["https://api.example/news"] = ok
+    assert run() is False
+    assert json.load(open("h.json", encoding="utf-8")) == {}
 
 
-def test_slug_is_ascii_stable():
-    assert _slug("天穹盃") == _slug("天穹盃")
-    assert _slug("天穹盃") != _slug("教科盃")
+def test_changed_json_shape_counts_as_failure(tmp_path, monkeypatch):
+    pages, run = _setup(tmp_path, monkeypatch)
+    run()
+    pages["https://api.example/news"] = json.dumps({"data": {}})
+    assert run() is False
+    assert "協會" in json.load(open("h.json", encoding="utf-8"))["event_announcements"]
 
 
-def test_filters_document_boilerplate_noise(tmp_path):
-    # 公文句型片段（含關鍵字但非賽事名）不應產生候選草稿。
-    html = '<p>旨揭競賽為推廣無人機飛球運動，請學校踴躍組隊參加錦標賽。</p>'
-    recs = EventAnnouncements(content_root=str(tmp_path)).parse(
-        _raw({"https://x.edu.tw": html}))
-    assert recs == []
+def test_load_source_and_shipped_config(monkeypatch):
+    monkeypatch.delenv("ANNOUNCEMENT_SOURCES_CONFIG", raising=False)
+    src = _load_source("event_announcements")
+    assert isinstance(src, EventAnnouncements)
+    rows = src._sources()
+    assert len(rows) >= 3
+    assert all(r["title"] and r["link"] for r in rows if r["mode"] == "json")
+    # 新聞監看不記失敗天數（限流是常態）；公告監看要記
+    assert not hasattr(_load_source("news_watch"), "failures")
 
 
-def test_filters_motor_class_fragment_noise(tmp_path):
-    # 規格／組別片段（有刷馬達…組）不是賽事名，應被擋下。
-    html = '<p>CL20有刷馬達無人機表演賽及小飛球有刷馬達無人機組</p>'
-    recs = EventAnnouncements(content_root=str(tmp_path)).parse(
-        _raw({"https://x.edu.tw": html}))
-    assert recs == []
-
-
-def test_skips_url_already_cited_by_confirmed_event(tmp_path):
-    # 該頁賽事已人工建檔（非 draft），對其擷取一律跳過，避免重複草稿。
-    events = tmp_path / "src" / "content" / "events"
-    events.mkdir(parents=True)
-    (events / "real.yml").write_text(
-        "title: 已建檔賽事\nstatus: announced\nverification: source_confirmed\n"
-        "sources:\n  - url: https://known.edu.tw/a.php\n",
-        encoding="utf-8",
-    )
-    html = '「2026天穹盃無人機飛球錦標賽－新北戰」公告'
-    recs = EventAnnouncements(content_root=str(tmp_path)).parse(
-        _raw({"https://known.edu.tw/a.php": html}))
-    assert recs == []
-    # 未建檔的新頁仍正常擷取。
-    recs2 = EventAnnouncements(content_root=str(tmp_path)).parse(
-        _raw({"https://new.edu.tw/b.php": html}))
-    assert len(recs2) == 1
-
-
-def test_failed_page_is_not_a_change(tmp_path):
-    """單頁抓不到（空字串）不參與變更偵測（2026-12-22）。"""
-    from pipeline.run import run_source
-
-    class Src(EventAnnouncements):
-        pages = {"https://a.tw": "x", "https://b.tw": "y"}
-        def fetch(self):
-            return json.dumps(self.pages).encode("utf-8")
-
-    src = Src(["https://a.tw", "https://b.tw"], content_root=str(tmp_path))
-    mp = str(tmp_path / "m.json")
-    assert run_source(src, mp, lambda _t: [])[1] is True
-    src.pages = {"https://a.tw": "", "https://b.tw": "y"}
-    assert run_source(src, mp, lambda _t: [])[1] is False
-    src.pages = {"https://a.tw": "", "https://b.tw": "y2"}
-    assert run_source(src, mp, lambda _t: [])[1] is True
+def test_skip_re_excludes_articles(tmp_path, monkeypatch):
+    pages, run = _setup(tmp_path, monkeypatch)
+    pages["https://api.example/news"] = json.dumps({"data": {"items": [
+        {"id": 9, "content": json.dumps({"news_title": "無人機足球人物專訪"})}]}})
+    run()
+    assert "人物專訪" not in str(_alert(tmp_path))

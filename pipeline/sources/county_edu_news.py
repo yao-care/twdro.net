@@ -124,10 +124,12 @@ def _parse_rss(raw: bytes | str) -> list[dict]:
         title = link = ""
         for child in item:
             ctag = child.tag.split("}")[-1]
+            # 已有值就不覆蓋：教育部的 feed 在 <title> 後面還有一個空的 <dc:title>，
+            # 去掉命名空間後同名，照收會把標題洗成空字串、整個來源解析成 0 筆（2026-12-22）。
             if ctag == "title":
-                title = _text(child.text or "")
+                title = title or _text(child.text or "")
             elif ctag == "link":
-                link = _text(child.text or "") or child.attrib.get("href", "")
+                link = link or _text(child.text or "") or child.attrib.get("href", "")
         if title:
             out.append({"title": title, "link": link})
     return out

@@ -63,9 +63,9 @@ node scripts/check-source-links.mjs   # 全查，有失效則 exit 1
 | 來源 | 盯什麼 |
 |---|---|
 | `pipeline-gov` | 教育部／政府資料 |
-| `pipeline-events` | 固定的賽事公告頁 |
-| `pipeline-intl` | FAI／FIDA 官方規則檔 |
-| `pipeline-organizer` | 主辦協會官網文章 API |
+| `pipeline-events` | 主辦協會、臺北市教育局、教育部的公告列表 |
+| `pipeline-intl` | FIDA 官方規則檔（FAI 官網擋自動讀取，無法監看，需人工查） |
+| `pipeline-organizer` | 天穹盃主辦協會官網（**停用**：官網擋自動讀取，無法監看） |
 | `pipeline-county` | 縣市政府／教育網 RSS |
 | `pipeline-news` | **新聞媒體＋主辦單位自架的成績頁** |
 

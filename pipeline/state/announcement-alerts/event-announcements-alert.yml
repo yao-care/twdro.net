@@ -1,0 +1,82 @@
+note: 每日新聞與主辦單位公告監看。is_new=true 是這一輪才出現的標題；looks_like_results=true 代表標題含成績字樣，請優先人工核實後補進
+  src/content/events/。本 adapter 只偵測不改寫（站規鐵則 1）。
+new_count: 0
+new_items: []
+results_candidates: []
+fetch_errors: []
+known:
+- source: 中華無人機競技運動協會・最新消息
+  title: 2026年阿斯塔納 FIDA無人機足球公開盃-賽事資訊公告
+  link: https://www.cdsa-dronesoccer.org/news/01M0Y0H7YYB809SEQYR58Z8DM9
+- source: 中華無人機競技運動協會・最新消息
+  title: 2026第一屆 FIDA 無人機足球 選手暨教練裁判回訓營
+  link: https://www.cdsa-dronesoccer.org/news/01M0H1RKPZS4NFX04MPP6N1FTD
+- source: 中華無人機競技運動協會・最新消息
+  title: 【115年新竹縣教育科技盃 無人機足球公開賽】
+  link: https://www.cdsa-dronesoccer.org/news/01M2J59XHEAGWRG6WQXZETDQV1
+- source: 中華無人機競技運動協會・最新消息
+  title: 【115年臺北市教育科技盃 無人機足球公開賽】
+  link: https://www.cdsa-dronesoccer.org/news/01M2J5RG70KBXQ6K19ZC7548FZ
+- source: 中華無人機競技運動協會・最新消息
+  title: 【2026 第一屆 FIDA 無人機足球 選手暨教練裁判培訓營】活動正式公開
+  link: https://www.cdsa-dronesoccer.org/news/01KTTT9HT1TQG1HYTGSNV33BYE
+- source: 中華無人機競技運動協會・最新消息
+  title: 【2026 第一屆 FIDA 無人機足球 選手暨教練裁判培訓營】精華影片正式上線！
+  link: https://www.cdsa-dronesoccer.org/news/01KTTTVTGXMTX571HMTA3396S8
+- source: 中華無人機競技運動協會・最新消息
+  title: 【2026FIDA 無人機足球 國際新秀全台培訓體驗營】南北區 活動正式公開
+  link: https://www.cdsa-dronesoccer.org/news/01KTTTRD2TF3NPAGSZX5QV1H0F
+- source: 中華無人機競技運動協會・最新消息
+  title: 【2026年 FIDA 無人機足球競賽代表隊選拔賽】
+  link: https://www.cdsa-dronesoccer.org/news/01KTTTXG69Z6S9GVMN44MA3DGV
+- source: 中華無人機競技運動協會・最新消息
+  title: 【2026第一屆FIDA無人機足球臺灣公開賽 】
+  link: https://www.cdsa-dronesoccer.org/news/01M44QK18S7KND0N5JERG5EN8C
+- source: 中華無人機競技運動協會・最新消息
+  title: 【第一屆 FIDA 無人機足球 選手暨教練裁判培訓營】合格名單正式公開
+  link: https://www.cdsa-dronesoccer.org/news/01KTTTPTM3CJ0F5A54F34Q9B74
+- source: 中華無人機競技運動協會・最新消息
+  title: 【第一屆FIDA 無人機足球臺灣公開賽 參賽隊伍正式名單揭曉】
+  link: https://www.cdsa-dronesoccer.org/news/01M8B9MMJZ2MK0WD4S7EJZX3XP
+- source: 中華無人機競技運動協會・最新消息
+  title: 中華無人機競技運動協會赴市議會展示無人機足球 市長體驗科技魅力
+  link: https://www.cdsa-dronesoccer.org/news/01KTV1XMNDKSME8RJ0BRNM1QVH
+- source: 中華無人機競技運動協會・最新消息
+  title: 第三屆臺灣教育科技盃 — 無人機足球新北地區公開賽
+  link: https://www.cdsa-dronesoccer.org/news/01KYS7FPR8G3TTA77XBSHBPHJA
+- source: 中華無人機競技運動協會・最新消息
+  title: 首屆FIDA無人機足球臺灣公開賽登場 全台14隊齊聚木柵高工同場較勁
+  link: https://www.cdsa-dronesoccer.org/news/01M8RBWF1BRJ037HSRQJQR9KRT
+- source: 中華無人機競技運動協會・活動賽事
+  title: 【2026武動全能 體育嘉年華 】FIDA無人機足球體驗活動
+  link: https://www.cdsa-dronesoccer.org/events/01M1ZZAH5XQYF00YK6CZTN8YRD
+- source: 中華無人機競技運動協會・活動賽事
+  title: 【2026第一屆FIDA無人機足球臺灣公開賽】
+  link: https://www.cdsa-dronesoccer.org/events/01M8RCEMEA4D530J0MWMMD33NT
+- source: 中華無人機競技運動協會・活動賽事
+  title: 【臺北美國學校】FIDA無人機足球體驗營
+  link: https://www.cdsa-dronesoccer.org/events/01M2EVK8K952NRGATH38WWSHX7
+- source: 中華無人機競技運動協會・活動賽事
+  title: 第一屆FIDA無人機足球裁判教練回訓課程
+  link: https://www.cdsa-dronesoccer.org/events/01M0975W9M3EZDEHX38JRS71JM
+- source: 臺北市科技教育網（臺北市教育局）
+  title: 115年度無人機競賽 開放第二階段報名
+  link: https://techpro.tp.edu.tw/news/ede67c4f-a429-4087-a8ad-fdd42058696e
+- source: 臺北市科技教育網（臺北市教育局）
+  title: 115年度無人機競賽 開放第二階段報名 暨第一階段報名結果
+  link: https://techpro.tp.edu.tw/news/6557c237-1086-48b4-a647-78f85b5917e2
+- source: 臺北市科技教育網（臺北市教育局）
+  title: 臺北市114年度無人機競賽得獎隊伍
+  link: https://techpro.tp.edu.tw/news/9f3ec21b-06dc-439a-b873-c9429b9e6137
+- source: 臺北市科技教育網（臺北市教育局）
+  title: 臺北市115年度無人機競賽報名成功隊伍名單
+  link: https://techpro.tp.edu.tw/news/6c9c5f30-b202-4030-9f5c-d7f5d14e1b36
+- source: 臺北市科技教育網（臺北市教育局）
+  title: 臺北市115年度無人機競賽實施計畫
+  link: https://techpro.tp.edu.tw/news/3f620648-f13a-43c0-876e-5de08c6243b2
+- source: 臺北市科技教育網（臺北市教育局）
+  title: 臺北市115年度無人機競賽得獎隊伍
+  link: https://techpro.tp.edu.tw/news/484ace85-edc8-4122-9068-e6f8db179bc9
+- source: 臺北市科技教育網（臺北市教育局）
+  title: 臺北市115年度無人機競賽競賽流程與相關公告
+  link: https://techpro.tp.edu.tw/news/f32884b4-bd94-4337-9108-d5abcfef8096

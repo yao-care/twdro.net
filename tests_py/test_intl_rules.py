@@ -113,3 +113,11 @@ def test_failed_page_is_not_a_change_but_real_change_still_alerts(tmp_path, monk
     assert json.load(open("health.json", encoding="utf-8")) == {}
     content[a] = b"A2"
     assert run() is True
+
+
+def test_unwatchable_pages_are_listed_but_never_fetched():
+    """擋自動讀取的官方頁要標示出來，但不去抓（否則每輪都失敗、每輪都告警）。"""
+    from pipeline.sources.intl_rules import UNWATCHABLE
+    assert not any("fai.org" in u for u in DEFAULT_URLS)
+    d = IntlRules().parse(_raw({"https://a.org/r.pdf": {"hash": "a", "ok": True}}))[0].data
+    assert {x["url"] for x in d["unwatchable"]} == set(UNWATCHABLE)

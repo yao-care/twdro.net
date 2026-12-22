@@ -248,3 +248,11 @@ def test_fetch_errors_do_not_trigger_an_alert(tmp_path, monkeypatch):
     monkeypatch.setattr("pipeline.sources.county_edu_news.requests.get",
                         lambda url, **_kw: _Res(more))
     assert src.fingerprint(src.fetch()) != src.fingerprint(healthy)
+
+
+def test_empty_namespaced_title_does_not_erase_the_real_title():
+    """教育部 feed 的 <item> 裡有空的 <dc:title>，不得蓋掉真正的標題（2026-12-22）。"""
+    from pipeline.sources.county_edu_news import _parse_rss
+    raw = (b'<rss xmlns:dc="https://purl.org/dc/elements/1.1/"><channel><item>'
+           b'<title>T1</title><link>https://e/1</link><dc:title></dc:title></item></channel></rss>')
+    assert _parse_rss(raw) == [{"title": "T1", "link": "https://e/1"}]

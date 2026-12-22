@@ -38,8 +38,15 @@ DEFAULT_URLS = [
     "https://www.dronesoccer.org/images/dronesoccer/desktop-rule.svg",  # FIDA 官方規則頁的規則圖（該頁唯一的規則內容）
     "https://www.dronesoccer.org/static/files/Rule-book-1.pdf",  # FIDA Class 40 規則書 PDF（站上 rulebooks/fida-2026 的出處）
     "https://www.dronesoccer.org/static/files/Rule-book-2.pdf",  # FIDA Class 20 規則書 PDF
-    "https://www.fai.org/sites/default/files/documents/minutes_annex_7j_-_f9a_drone_soccer_rules.pdf",  # FAI F9A 規則
 ]
+
+# 無法監看、已停用的官方規則（2026-12-22）。寫進 alert 檔讓人看得到「這份沒人在看」，但不去抓、不告警。
+# FAI：www.fai.org 對自動化程式一律回 403（規則頁、文件列表、PDF 都是）；唯一讀得到的
+# www-2025.fai.org 是停更的舊站，盯它永遠看不到新版。不繞過對方的封鎖，改由人工查：
+# Sporting Code Section 4 Volume F9 每年 1 月 1 日換版，屆時開 https://www.fai.org/dronesoccer-rules 比對。
+UNWATCHABLE = {
+    "https://www.fai.org/dronesoccer-rules": "官網擋自動讀取（403），需人工查；Volume F9 每年 1 月 1 日換版",
+}
 
 # 單一 alert 檔的 slug（穩定→覆寫；PR diff 即顯示哪一頁的指紋變了）。
 ALERT_SLUG = "rule-change-alert"
@@ -108,6 +115,7 @@ class IntlRules:
             "note": ("官方規則頁指紋變更。請人工比對官方頁，必要時**手動**更新 "
                      "rulebooks/rules——切勿自動改寫官方規則。"),
             "pages": page_list,
+            "unwatchable": [{"url": u, "reason": r} for u, r in UNWATCHABLE.items()],
         }
         # free_text_fields 留空：規則頁不涉個資，跳過 CKIP。
         return [Record(slug=ALERT_SLUG, data=data, raw=raw, free_text_fields=[])]

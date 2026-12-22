@@ -10,6 +10,6 @@ pages:
 - url: https://www.dronesoccer.org/static/files/Rule-book-2.pdf
   content_hash: 0e29aa6555e44fac9fe9f1bd75788ed7c21b36e271deccaab1cf6ef5144ed6f3
   fetched_ok: true
-- url: https://www.fai.org/sites/default/files/documents/minutes_annex_7j_-_f9a_drone_soccer_rules.pdf
-  content_hash: 72bfe5d008318f5dcfb412f5299d1644337e4bd6d5de0ceacefdbf7815d8dd24
-  fetched_ok: false
+unwatchable:
+- url: https://www.fai.org/dronesoccer-rules
+  reason: 官網擋自動讀取（403），需人工查；Volume F9 每年 1 月 1 日換版

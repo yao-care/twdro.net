@@ -85,10 +85,9 @@ def _load_source(name: str):
         return MoeSchools(url)
     if name == "event_announcements":
         from pipeline.sources.announcements import EventAnnouncements
-        # 逗號分隔的環境變數 EVENT_ANNOUNCEMENT_URLS 可覆寫監看清單。
-        env = os.environ.get("EVENT_ANNOUNCEMENT_URLS", "").strip()
-        urls = [u.strip() for u in env.split(",") if u.strip()] or None
-        return EventAnnouncements(urls)
+        # 環境變數 ANNOUNCEMENT_SOURCES_CONFIG 可覆寫來源清單檔；未設則用 sources/announcement_sources.yml。
+        cfg = os.environ.get("ANNOUNCEMENT_SOURCES_CONFIG", "").strip() or None
+        return EventAnnouncements(cfg)
     if name == "fai_fida_rules":
         from pipeline.sources.intl_rules import IntlRules
         # 逗號分隔的環境變數 INTL_RULE_URLS 可覆寫監看清單。
@@ -241,6 +240,24 @@ def route_county_edu_alerts(candidates: list[Candidate], manifest_path: str) -> 
     )
 
 
+def route_announcement_alerts(candidates: list[Candidate], manifest_path: str) -> None:
+    """主辦協會或教育機關貼出新的無人機足球公告，一律走 PR 人審（事實型資料不自動改）。"""
+    route_alert_pr(
+        candidates, manifest_path,
+        heading="## 官方賽事公告：出現沒看過的標題",
+        intro=("> 主辦協會或教育機關的公告列表出現本站沒看過的無人機足球相關標題（只對**新標題**告警）。"
+               "本 PR 由 pipeline 自動產生，**不改動站上任何資料**。"),
+        steps=[
+            "開啟下列 alert 檔，先看 `results_candidates`（標題含成績字樣者），再看 `new_items`。",
+            "若是新賽事 → 點進公告核對日期、地點、主辦與規格，在 `src/content/events/` 建檔並附 `sources`。",
+            "若是成績公告 → 人工核實後補該場 `results`（**只填隊伍名，不得含選手或教練姓名**）；"
+            "查不到的名次留白，不推測。",
+            "merge 本 PR 以收斂 known 清單，避免同一批標題重複告警。",
+        ],
+        checklist="**審核清單**：成績只到隊伍層級？每筆都附得起 `sources`？查不到的留白而非推測？",
+    )
+
+
 def route_news_alerts(candidates: list[Candidate], manifest_path: str) -> None:
     """新聞或主辦單位頁出現沒看過的無人機足球標題＝可能有新賽事或新成績，一律走 PR 人審。
 
@@ -288,6 +305,7 @@ def main(argv: list[str]) -> int:
         "organizer_articles": (route_organizer_alerts, "主辦單位官網新文章"),
         "county_edu_news": (route_county_edu_alerts, "縣市無人機足球公告"),
         "news_watch": (route_news_alerts, "新聞與主辦單位公告"),
+        "event_announcements": (route_announcement_alerts, "官方賽事公告"),
     }
     alert_route = ALERT_ROUTES.get(args.source)
     if alert_route:

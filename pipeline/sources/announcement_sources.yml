@@ -1,0 +1,44 @@
+# 賽事公告監看的來源清單（announcements adapter 讀這一份）：主辦協會與教育機關自己的公告。
+#
+# 2026-12-22 換掉原本三個學校公告頁——那三頁是單一賽事的轉知文，賽事結束就下架，全都 404 了，
+# 而 adapter 對失敗一聲不吭，等於幾個月沒在監看。這裡改收**會持續更新的公告列表**，不收單篇公告。
+# 新增前先真的打開網址確認：有持續更新、標題拿得到、robots 沒有禁止。
+#
+# 欄位：
+#   label         顯示名稱（出現在 alert 與 PR 內文）
+#   mode          rss ／ html（同 news_queries.yml）／ json（公告頁自己在用的公開列表 API）
+#   url           要抓的網址
+#   items         （json）清單在哪一層，用點分隔；回應本身就是陣列則不寫
+#   embed         （json）欄位值本身又是一段 JSON 字串時，寫那個欄位名，會展開進同一層
+#   title         （json）標題欄位
+#   link          （json）公開頁網址樣板，{欄位} 會代入
+#   skip_re       （選填）公開頁網址命中就不收；標題含選手或教練姓名的文章用這個排除
+
+sources:
+  # FIDA 在臺代表：國際賽選拔、臺灣公開賽、裁判培訓都由它公告。
+  - label: 中華無人機競技運動協會・最新消息
+    mode: json
+    url: https://api-cloud.cdsa-dronesoccer.org/web/cdsa-official/news?lang_code=tw&field_key=news_info&page=1&page_size=50
+    items: data.items
+    embed: content
+    title: news_title
+    link: https://www.cdsa-dronesoccer.org/news/{group_key}
+    # 人物專訪，標題含人名且不是賽事公告，不收進紀錄檔。
+    skip_re: 01M8RC4DDFAJM5H4F59CPFKASN
+  - label: 中華無人機競技運動協會・活動賽事
+    mode: json
+    url: https://api-cloud.cdsa-dronesoccer.org/web/cdsa-official/event?lang_code=tw&field_key=event_info&page=1&page_size=50
+    items: data.items
+    embed: content
+    title: event_title
+    link: https://www.cdsa-dronesoccer.org/events/{group_key}
+  # 臺北市教育局的無人機競賽：實施計畫、報名、流程與得獎名單都只貼在這裡。
+  - label: 臺北市科技教育網（臺北市教育局）
+    mode: json
+    url: https://techpro.tp.edu.tw/techpro-server/latestNews?sort=modifiedOn%2Cdesc&page=0&size=100
+    title: subject
+    link: https://techpro.tp.edu.tw/news/{uuid}
+  # 教育部全國賽。教育部無人機教育推廣辦公室沒有查到自己的網站，以部本部新聞稿為準。
+  - label: 教育部即時新聞
+    mode: rss
+    url: https://www.edu.tw/Rss_News.aspx?n=9E7AC85F1954DDA8

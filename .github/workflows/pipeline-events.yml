@@ -15,33 +15,25 @@ jobs:
         with:
           python-version: '3.11'
           cache: pip
-      - name: 快取 CKIP 模型
-        uses: actions/cache@v6
-        with:
-          path: ~/.cache/huggingface
-          key: ckip-model-v1
-      - run: pip install -r pipeline/requirements.txt
-      - name: 執行賽事公告 adapter（監看官方公告頁，擷取 draft 候選賽事）
-        # 可用 repo 變數 EVENT_ANNOUNCEMENT_URLS（逗號分隔）覆寫監看清單。
-        env:
-          EVENT_ANNOUNCEMENT_URLS: ${{ vars.EVENT_ANNOUNCEMENT_URLS }}
+      # 只讀標題與連結，不涉個資 → 用 dev 依賴（免裝 torch／CKIP）。
+      - run: pip install -r pipeline/requirements-dev.txt
+      - name: 官方賽事公告監看（來源清單見 pipeline/sources/announcement_sources.yml）
         run: python -m pipeline.run --source event_announcements
-
-      # 未偵測到人名的賽事草稿 → 直接併 main 自動上站（站上以「草稿／未驗證」誠實標示）
-      - name: 自動併乾淨草稿到 main
-        run: bash pipeline/ci/auto-merge.sh "賽事草稿自動更新"
-
-      # 偵測到疑似選手姓名的草稿 → 開 PR 給人審，收斂成隊伍層級後才 merge（護未成年個資）
-      - name: 開 PR（僅人名警示候選，需人審）
+      - name: 記錄抓取狀態（只有開始失敗與恢復時才有 commit）
+        run: bash pipeline/ci/commit-health.sh
+      - name: 開 PR（若出現沒看過的標題）
         if: ${{ hashFiles('pipeline/state/pr-body.md') != '' }}
         uses: peter-evans/create-pull-request@v8
         with:
-          branch: pipeline/events-review
-          title: '資料 pipeline：賽事公告候選（⚠️ 疑含選手姓名，需人審）'
+          branch: pipeline/events
+          title: '資料 pipeline：官方賽事公告出現新標題（可能含新賽事或成績）'
           body-path: pipeline/state/pr-body.md
           labels: |
             data-pipeline
             needs-review
-            personal-data
           add-paths: |
-            src/content/**
+            pipeline/state/announcement-alerts/**
+            pipeline/state/manifest.json
+      # 連續失敗 3 天（每天跑一次）才讓 workflow 標記失敗、寄通知。
+      - name: 連續抓取失敗告警
+        run: python -m pipeline.health --source event_announcements --days 3
