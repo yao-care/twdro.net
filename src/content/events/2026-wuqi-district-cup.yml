@@ -1,0 +1,26 @@
+title: 115 年第三屆台中市梧棲區區長盃無人機足球競賽
+subtitle: 全國 32 支隊伍、超過百位選手，分無刷、有刷國小、有刷國中、有刷混齡四組，各組 8 隊
+event_series: 縣市級賽事
+level: 地方
+status: completed
+event_type: 邀請賽
+organizer: 臺中市梧棲區體育會／臺中市梧棲區公所（支持：臺中市政府運動局）
+rule_system: OTHER
+schedule:
+  event_start: "2026-11-08"
+  event_end: "2026-11-08"
+  venue_name: 臺中市梧棲區永寧國民小學活動中心
+  city: 臺中市
+  district: 梧棲區
+eligibility:
+  education_levels: [國小, 國中]
+# 名次留白：市府新聞稿只寫參賽規模與組別，沒有公布名次（2026-12-22 查核）。
+verification: source_confirmed
+sources:
+  - type: gov_announcement
+    title: 百位選手同場競技！梧棲區長盃無人機足球賽熱鬧登場 展現科技運動魅力
+    url: https://www.taichung.gov.tw/8868/8872/9962/3409474
+    publisher: 臺中市政府
+    published_at: "2026-11-08"
+    retrieved_at: "2026-12-22"
+    trust_level: A

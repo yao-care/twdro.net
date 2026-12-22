@@ -3,7 +3,7 @@ title: 天穹盃無人機飛球錦標賽是什麼？規格、賽制與參賽資�
 category: competing
 description: 天穹盃 2026 只設有刷組，球機重量上限 110 公克、電池 2S，規格自成一格——拿打其他賽事的機來打會卡在查檢。賽制、場地、犯規計點與參賽資格一次看懂。
 order: 21
-updated_at: "2026-07-28"
+updated_at: "2026-12-22"
 embed: event-series
 embed_series: 天穹盃
 embed_item_label: 分站
@@ -69,6 +69,6 @@ embed_item_label: 分站
 
 ## 規模與走向
 
-[第一屆的全國總決賽](/events/2025-skycup-national-final/) 2025 年 11 月在臺東縣池上國中體育館舉行，近 40 支菁英隊伍角逐，優勝隊伍代表臺灣赴上海世界賽。[2026 年第二屆的南投戰](/events/2026-skycup-nantou/)報名 29 隊，較去年成長約 3 倍。臺灣其他賽事的全貌見 [臺灣有哪些無人機足球賽事](/learn/taiwan-competitions-overview/)。
+[第一屆的全國總決賽](/events/2025-skycup-national-final/) 2025 年 11 月在臺東縣池上國中體育館舉行，近 40 支菁英隊伍角逐，優勝隊伍代表臺灣赴上海世界賽。[2026 年第二屆的南投戰](/events/2026-skycup-nantou/)報名 29 隊，較去年成長約 3 倍；9 月 5 日的[台中戰](/events/2026-skycup-taichung/)有 20 隊參賽，前 3 名取得全國總決賽資格。臺灣其他賽事的全貌見 [臺灣有哪些無人機足球賽事](/learn/taiwan-competitions-overview/)。
 
 以下是本站收錄的天穹盃各分站，資料隨主辦單位公告更新。

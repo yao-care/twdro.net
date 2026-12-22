@@ -38,7 +38,7 @@ if (spec.active_players_min != null || spec.active_players_max != null) {
 }
 push('替補', spec.substitutes != null ? `${spec.substitutes} 人` : undefined);
 push('局時', spec.set_duration_sec != null ? `${spec.set_duration_sec} 秒` : undefined);
-push('勝局', spec.sets_to_win != null ? `${spec.sets_to_win} 局（先取者勝）` : undefined);
+push('勝局', typeof spec.sets_to_win === 'number' ? `${spec.sets_to_win} 局（先取者勝）` : spec.sets_to_win);
 push('指定前鋒', spec.striker_identification);
 push('場地', spec.arena_size);
 push('球門', spec.goal_size);

@@ -1,0 +1,35 @@
+title: 2026 第二屆天穹盃無人機飛球錦標賽－台中戰
+subtitle: 臺中市高中、國中、國小學生共 20 隊、60 名選手，前 3 名取得年度全國總決賽資格
+event_series: 天穹盃
+level: 地方
+status: completed
+event_type: 分站賽
+organizer: 台灣無人機競技發展協會
+organizer_slugs:
+  - tdrupa
+rule_system: OTHER
+rulebook: skycup-2026
+schedule:
+  event_start: "2026-09-05"
+  event_end: "2026-09-05"
+  venue_name: 臺中市立立人國民中學活動中心
+  city: 臺中市
+eligibility:
+  education_levels: [國小, 國中, 高中]
+# 名次留白：教育局與媒體報導只寫參賽規模與晉級名額，沒有公布名次（2026-12-22 查核）。
+verification: source_confirmed
+sources:
+  - type: gov_announcement
+    title: 2026第二屆天穹盃台中戰登場 中市20隊飛球選手爭取全國總決賽門票
+    url: https://www.tc.edu.tw/page/2d5c2c6c-bd4d-4d3c-a294-8a4f77a34d13/activity-education-content?id=4718
+    publisher: 臺中市政府教育局
+    published_at: "2026-09-07"
+    retrieved_at: "2026-12-22"
+    trust_level: A
+  - type: news_article
+    title: 第二屆天穹盃無人機飛球錦標賽台中戰 立人國中登場
+    url: https://www.cdns.com.tw/articles/1455431
+    publisher: 中華日報
+    published_at: "2026-09-05"
+    retrieved_at: "2026-12-22"
+    trust_level: B

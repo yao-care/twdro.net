@@ -1,0 +1,35 @@
+title: 115 年臺南市議長盃無人機足球體驗交流賽
+subtitle: 臺南市體育總會電子競技委員會首次承辦，臺南市國中小學生組隊參加，先訓練教學再打循環賽；中山國中奪冠
+event_series: 縣市級賽事
+level: 縣市
+status: completed
+event_type: 體驗交流賽
+organizer: 臺南市議會（指導：臺南市政府體育局；承辦：臺南市體育總會電子競技委員會；協辦：南英商工、中信金融管理學院）
+rule_system: OTHER
+schedule:
+  event_start: "2026-11-14"
+  event_end: "2026-11-14"
+  venue_name: 南英商工
+  city: 臺南市
+eligibility:
+  education_levels: [國小, 國中]
+results:
+  # 來源以學校＋選手姓名列名次。姓名一律不記錄（站規鐵則 2），這裡只抄校名。
+  champion_team: 臺南市中山國中
+  runner_up_team: 臺南市左鎮國中
+  third_place_team: 臺南市隆田國小
+verification: source_confirmed
+sources:
+  - type: news_article
+    title: 南市議長盃無人機足球賽 中山國中奪冠
+    url: https://www.cdns.com.tw/articles/1490771
+    publisher: 中華日報
+    published_at: "2026-11-15"
+    retrieved_at: "2026-12-22"
+    trust_level: B
+  - type: news_article
+    title: 2026年臺南市議長盃無人機足球體驗交流賽圓滿落幕
+    url: https://www.nvns.net/news_view.php?new_sn=149551&new_csn=1467
+    publisher: 視傳媒
+    retrieved_at: "2026-12-22"
+    trust_level: B

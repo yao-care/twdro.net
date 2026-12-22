@@ -1,0 +1,35 @@
+rulebook: fida-2026
+chapter: 裁判
+article_number: 5-2-n / 附錄 2
+title: 有設影像輔助裁判（VAR）的比賽，主裁判可以改判，但得先做出判決
+summary: 第 5 版新增影像輔助裁判（VAR）的使用規定。只有在有運作 VAR 的比賽，主裁判才能藉助 VAR 推翻或更正判決；主裁判必須先做出初判，不能不判就去看影像，而且影像沒有顯示明顯錯誤時不應推翻初判。可以更正的範圍限於：進球是否成立（含終場前一刻的進球）、犯規判罰、計分板或設備造成的比分錯誤、對選手或隊伍的處分，以及主裁判認為有必要的其他事項。VAR 裁判可以建議檢視，但不能做最後決定。系統配置分基本、專業、進階三級，主辦單位須事先向所有參賽者公告採用哪一種。
+original_text: |-
+  [5-2 ⓝ] The head referee may overturn or correct a decision with the assistance of VAR in matches where VAR is in operation. (Revised: Oct 1, 2025)
+  [Addendum 2, 2-A] The configuration of the VAR System can be differentiated to suit the conditions of the competition. The specific configuration of the VAR System must be announced to all participants of the competition, and all participants must recognize the limitations inherent in that configuration.
+  [Addendum 2, 3-B] The VAR referee may recommend a "review" to the Head Referee but cannot make the final decision regarding the review.
+  [Addendum 2, 4-A] The Head Referee must always make a decision. In other words, the Head Referee is not permitted to use VAR to make a decision without first "making an initial ruling".
+  [Addendum 2, 4-C] An initial decision made by the Head Referee should not be overturned unless a video review reveals a "clear and obvious error".
+  [Addendum 2, 4-D] The scope within which the Head Referee may correct a ruling with the assistance of the VAR Referee is limited to the following cases:
+    • Whether a goal was successful or failed (including buzzer-beater goals).
+    • Correction of penalty decisions.
+    • Correction of scores due to errors in the scoreboard, equipment, etc.
+    • Disciplinary matters regarding a player or team.
+    • Other matters where the Head Referee determines that VAR assistance is necessary.
+translated_text: |-
+  〔5-2 ⓝ〕在有運作 VAR 的比賽中，主裁判得藉助 VAR 推翻或更正判決。（2025 年 10 月 1 日修訂）
+  〔附錄 2，2-A〕VAR 系統的配置可依賽事條件調整。具體配置須向所有參賽者公告，參賽者須認知該配置本身的限制。
+  〔附錄 2，3-B〕VAR 裁判得建議主裁判檢視，但不得就檢視結果做最後決定。
+  〔附錄 2，4-A〕主裁判必須做出判決；也就是說，主裁判不得在未先做出初判的情況下使用 VAR 來判決。
+  〔附錄 2，4-C〕除非影像檢視顯示有「明顯且清楚的錯誤」，否則不應推翻主裁判的初判。
+  〔附錄 2，4-D〕主裁判藉助 VAR 裁判更正判決的範圍，限於下列情形：
+    • 進球是否成立（含終場前一刻的進球）。
+    • 更正犯規判罰。
+    • 更正因計分板、設備等錯誤造成的比分。
+    • 對選手或隊伍的處分事項。
+    • 主裁判認為需要 VAR 協助的其他事項。
+tags:
+  - 裁判
+  - 判決
+  - VAR
+  - FIDA
+source_page: FIDA Drone Soccer Rule Book (Class 40, 5th Revision) p.15、Addendum 2

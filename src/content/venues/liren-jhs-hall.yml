@@ -1,0 +1,6 @@
+name: 臺中市立立人國民中學活動中心
+venue_type: 學校場館
+city: 臺中市
+indoor: true
+# 由賽事資料反推建立（2026-12-22），佐證與 2026 天穹盃台中戰同一份來源（臺中市政府教育局）。
+verification: source_confirmed

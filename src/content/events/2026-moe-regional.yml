@@ -1,5 +1,5 @@
 title: 2026 教育部全國無人機足球競賽・分區賽
-subtitle: 分組循環賽，各分區前 3 名（共九隊）晉級準決賽；冠軍獎金 1 萬元／亞軍 5 千元／季軍 3 千元。高中組南區已於 2026-08-22 在國立高雄科技大學舉行
+subtitle: 分組循環賽，各分區前 3 名（共九隊）晉級準決賽；冠軍獎金 1 萬元／亞軍 5 千元／季軍 3 千元。大專校院組北區由實踐大學包辦前三名、南區由國立高雄科技大學奪冠
 event_series: 教育部全國無人機足球競賽
 level: 全國/分區
 status: results_pending
@@ -16,9 +16,16 @@ competition:
   drone_class: F9A-B
   drone_diameter: 20cm
 results:
-  # 分區賽是多分區、多學層同時進行，目前只查到高中組南區的其中一個名次見報。
-  # 冠軍與季軍未見報 → 留白，不推測（站規鐵則 1）。其餘分區與學層同理，查到再補。
+  # 分區賽是多分區、多學層同時進行，目前查到大專校院組北區前三名與南區冠軍、高中組南區亞軍。
+  # 大專組兩區出自學校供稿（中央社訊息服務），南區稿只寫系所、沒寫隊名。
+  # 其餘名次未見報 → 留白，不推測（站規鐵則 1），查到再補。
   divisions:
+    - name: 大專校院組・北區（2026-08-18 於實踐大學，15 校 33 隊）
+      champion_team: 大蔥卷煎餅隊（實踐大學）
+      runner_up_team: 煎餅卷大蔥隊（實踐大學）
+      third_place_team: 佩佩豬愛跳舞隊（實踐大學）
+    - name: 大專校院組・南區（2026-08-30 於國立高雄科技大學，12 校 20 隊）
+      champion_team: 國立高雄科技大學
     - name: 高中組・南區（2026-08-22 於國立高雄科技大學）
       runner_up_team: 高雄市立林園高級中學
 verification: source_confirmed
@@ -35,4 +42,18 @@ sources:
     publisher: 國際環宇時報
     published_at: "2026-08-23"
     retrieved_at: "2026-08-27"
+    trust_level: B
+  - type: press_release
+    title: 實踐大學包辦無人機足球北區前3名 邁向全國無人機人才培訓基地（學校供稿）
+    url: https://www.cna.com.tw/postwrite/chi/441915
+    publisher: 中央社訊息服務（實踐大學供稿）
+    published_at: "2026-08-19"
+    retrieved_at: "2026-12-22"
+    trust_level: B
+  - type: press_release
+    title: 高雄科技大學機電工程系勇奪115年教育部總統盃無人機足球競賽南區冠軍（學校供稿）
+    url: https://www.cna.com.tw/postwrite/chi/445632
+    publisher: 中央社訊息服務（國立高雄科技大學供稿）
+    published_at: "2026-10-01"
+    retrieved_at: "2026-12-22"
     trust_level: B

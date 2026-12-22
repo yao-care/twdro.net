@@ -4,7 +4,8 @@ organization_slug: fida
 rule_system: FIDA
 version: '2026'
 language: en
-published_at: "2025-05-18"
+published_at: "2025-10-01"
+effective_from: "2026-01-01"
 source_document_url: https://www.dronesoccer.org/static/files/Rule-book-1.pdf
 official_translation: false
 competition_spec:
@@ -13,7 +14,8 @@ competition_spec:
   active_players_min: 5
   active_players_max: 5
   set_duration_sec: 180
-  sets_to_win: 2
+  # 第 5 版改寫 10-1 ⓒ：不再只認「先贏兩局」。只適用 Class 40，Class 20 規則書仍是先贏兩局。
+  sets_to_win: 先取 2 局，或打完三局後勝局數較多（1 勝 2 和也算贏）
   striker_identification: 紅／藍 LED 環（直徑 20–40cm）
   arena_size: 5–10 × 10–20m（高 4–5m）
   goal_size: 內徑 60／外徑 100cm
@@ -30,4 +32,4 @@ sources:
     url: https://www.dronesoccer.org/static/files/Rule-book-1.pdf
     publisher: FIDA
     trust_level: A
-    retrieved_at: "2026-07-19"
+    retrieved_at: "2026-12-22"

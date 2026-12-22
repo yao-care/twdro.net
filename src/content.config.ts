@@ -154,7 +154,8 @@ const rulebooks = defineCollection({
       active_players_max: z.number().optional(),
       substitutes: z.number().optional(),
       set_duration_sec: z.number().optional(),
-      sets_to_win: z.number().optional(),
+      // 數字＝先取幾局者勝；規則不是單純「先取 N 局」時寫成文字（FIDA Class 40 第 5 版，2026-12-22）。
+      sets_to_win: z.union([z.number(), z.string()]).optional(),
       striker_identification: z.string().optional(),
       arena_size: z.string().optional(),
       goal_size: z.string().optional(),

@@ -1,0 +1,47 @@
+title: 2026 第一屆 FIDA 無人機足球臺灣公開賽
+subtitle: 臺灣首次舉辦的 FIDA 賽制公開賽，Class 20 組 14 支隊伍、5 對 5；另邀韓國 Class 40 隊伍 SHARK 來臺表演交流並擔任裁判
+event_series: FIDA 無人機足球臺灣公開賽
+level: 全國
+status: completed
+event_type: 全國公開賽
+organizer: 中華無人機競技運動協會（CDSA）（協辦：奧斯丁國際；指導：運動部、運動部全民體育署）
+organizer_slugs:
+  - cdsa
+  - oursteam
+# 本場比的是 FIDA Class 20；站上收錄的 fida-2026 是 Class 40 規則書，兩者不同，故不掛 rulebook。
+rule_system: FIDA
+schedule:
+  registration_end: "2026-11-08"
+  event_start: "2026-11-29"
+  event_end: "2026-11-29"
+  venue_name: 臺北市立木柵高級工業職業學校
+  city: 臺北市
+  district: 文山區
+competition:
+  drone_class: FIDA Class 20
+  drone_diameter: 約 20cm
+  active_drones_per_team: 5
+results:
+  # 隊名照報導原文。冠軍「全村新希望」與站上其他賽事的「全村的希望」寫法不同，
+  # 沒有證據是同一隊，不合併。
+  divisions:
+    - name: FIDA Class 20 組
+      champion_team: 全村新希望
+      runner_up_team: HUAXING NOVAS 華興新星
+      third_place_team: 燒餅夾蛋蛋
+verification: source_confirmed
+sources:
+  - type: news_article
+    title: 首屆FIDA無人機足球臺灣公開賽登場 全台14隊齊聚木柵高工同場較勁
+    url: https://tsna.com/article/206379
+    publisher: TSNA 體育新聞團隊
+    published_at: "2026-11-29"
+    retrieved_at: "2026-12-22"
+    trust_level: B
+  - type: news_article
+    title: 首屆FIDA無人機足球臺灣公開賽11月29日決戰木柵高工（主辦、組別與賽制）
+    url: https://tsna.com/article/205224
+    publisher: TSNA 體育新聞團隊
+    published_at: "2026-11-03"
+    retrieved_at: "2026-12-22"
+    trust_level: B

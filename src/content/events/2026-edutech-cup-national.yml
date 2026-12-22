@@ -1,5 +1,5 @@
 title: 2026 第三屆臺灣教育科技盃無人機足球全國公開賽
-subtitle: 分菁英組（曾獲校際級以上前三名）與新秀組；縣市推薦且通過資格審查的隊伍直接參賽，餘額開放一般隊伍打資格賽晉級
+subtitle: 四組 27 筆獲獎名單已公布；分菁英組（曾獲校際級以上前三名）、新秀組、無刷組與 FIDA Class 20；縣市推薦且通過資格審查的隊伍直接參賽，餘額開放一般隊伍打資格賽晉級
 event_series: 臺灣教育科技盃無人機足球
 level: 全國
 status: completed
@@ -17,13 +17,51 @@ schedule:
   district: 信義區
 eligibility:
   education_levels: [國小, 國中, 高中]
-verification: source_confirmed
+results:
+  # 名次照賽事官網得獎名單（2026-11-16 公告，四組 27 筆），校名用站上既有簡寫。
+  # 跨校組成的隊伍（TDSC、阿銘牛肉湯、滅火器、TTL、華興新星）不掛單一學校。
+  # 只有校名的兩筆，是依站規以校名代替隊名。
+  divisions:
+    - name: F9A-B 有刷馬達新秀組
+      champion_team: 板中一隊（新北 板橋國中）
+      runner_up_team: Gravity Yonder（新北 柑園國中）
+      third_place_team: 健康金探子 Alpha（臺北 健康國小）
+      fourth_place_team: 健康金探子 Beta（臺北 健康國小）
+      merit_teams:
+        - 板中三隊（新北 板橋國中）
+        - 新北中正創客（新北 中正國中）
+        - LMJH 2（臺北 龍門國中）
+        - 恆興疾風Turbo隊（新竹 十興國小）
+        - WLC（臺北 北投國中）
+        - 巴拉拉小魔仙（龍華科技大學）
+        - 能進球就隊（新竹 培英國中）
+        - 紅鯉魚與綠鯉魚與魚（龍華科技大學）
+        - 飛向天空（臺北 北投國中）
+        - 德龍國小
+        - 山佳國小（新北 山佳國小）
+        - 丘山日月（宜蘭 岳明國中小）
+    - name: F9A-B 有刷馬達菁英組
+      champion_team: 恆興疾風小麥隊（新竹 十興國小）
+      runner_up_team: TDSC
+      third_place_team: 阿銘牛肉湯
+      fourth_place_team: 來輸營（南投 營北國中）
+      merit_teams:
+        - 你倆把我鎖在外邊兒（臺北 北投國中）
+    - name: F9A-B 無刷馬達組
+      champion_team: 滅火器
+      runner_up_team: TTL
+      third_place_team: 十興國小
+      fourth_place_team: 消防栓（南投 社寮國中）
+    - name: FIDA Class 20
+      champion_team: 華興新星
+      runner_up_team: TDSC
+verification: organizer_verified
 sources:
   - type: organizer_announcement
     title: 2026 第三屆臺灣教育科技盃無人機足球全國公開賽（賽事官方網站）
     url: https://2026tda.netlify.app/
     publisher: 臺灣教育科技盃無人機足球全國公開賽官方網站
-    retrieved_at: "2026-08-27"
+    retrieved_at: "2026-12-22"
     trust_level: A
   - type: gov_announcement
     title: 2026 第三屆臺灣教育科技盃無人機足球公開賽（學校轉知）
@@ -37,5 +75,5 @@ sources:
     url: https://2026tda.netlify.app/news
     publisher: 臺灣教育科技盃無人機足球全國公開賽官方網站
     published_at: "2026-11-16"
-    retrieved_at: "2026-12-04"
+    retrieved_at: "2026-12-22"
     trust_level: A

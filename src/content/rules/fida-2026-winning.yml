@@ -1,0 +1,43 @@
+rulebook: fida-2026
+chapter: 勝負判定
+article_number: 10-1 / 10-2 / 10-3
+title: 一勝兩和也算贏——勝局數較多就勝出，打平才進延長與罰球大戰
+summary: 每局進球多的一方贏得該局，同分或雙方都沒進球則該局為和局。最多打三局，先贏兩局、或打完三局後勝局數較多的一方獲勝；這是 2025 年 10 月 1 日第 5 版的修訂，舊版只認先贏兩局，新版一勝兩和也算贏。三局後仍分不出勝負時可加賽一局延長，形式與前面各局相同；延長後還是平手則進行罰球大戰，形式同罰球，每隊派三名選手，仍平手就每隊各加一人直到分出勝負，出場順序不得更改。若該場比賽允許和局，則不打延長也不踢罰球大戰。本條只適用 FIDA Class 40。
+original_text: |-
+  ❶ Winning Team
+  ⓐ The team that scores more points in a set wins that set.
+  ⓑ If both teams score the same number of points or no points at all, the set is considered a draw.
+  ⓒ After up to three sets have been played, the team that has won two sets first or has won more sets shall be declared the winner.
+  ❷ Draw
+  ⓐ If, after three sets, no team has won two sets first or has won more sets, an extra time may be conducted.
+  ⓑ The format of the overtime set is the same as the previous sets.
+  ⓒ If, after the extra time, no team has won two sets first or has won more sets, a penalty shootout shall be conducted.
+  ⓓ However, if the game allows for a draw, overtime and shoot-outs will not be conducted.
+  ❸ Shoot-out
+  ⓐ The shoot-out follows the format of a penalty kick, with three players from each team participating.
+  ⓑ Keeper may be freely designated, and players participating in the shoot-out may also serve as Keeper.
+  ⓒ If the shoot-out ends in a draw, one additional player from each team is added until a winner is determined.
+  ⓓ When adding players one by one, the first team to score while the other fails is declared the winner.
+  ⓔ Regardless of the length of the shoot-out, the original shooting order must not be changed.
+translated_text: |-
+  ❶ 勝隊
+  ⓐ 一局之中得分較多的一方贏得該局。
+  ⓑ 雙方得分相同或皆未得分，該局為和局。
+  ⓒ 最多打三局後，先贏兩局、或勝局數較多的一方為勝隊。
+  ❷ 平手
+  ⓐ 三局後沒有任何一方先贏兩局或勝局數較多時，得進行延長賽。
+  ⓑ 延長局的形式與先前各局相同。
+  ⓒ 延長後仍沒有任何一方先贏兩局或勝局數較多時，進行罰球大戰。
+  ⓓ 但該場比賽若允許和局，則不進行延長與罰球大戰。
+  ❸ 罰球大戰
+  ⓐ 依罰球形式進行，每隊三名選手參加。
+  ⓑ 守門員可自由指定，參與罰球大戰的選手也可以擔任守門員。
+  ⓒ 罰球大戰仍平手時，每隊各增加一名選手，直到分出勝負。
+  ⓓ 逐一增加選手時，一方得分而另一方未得分，先得分的一方獲勝。
+  ⓔ 不論罰球大戰進行多久，原訂的出場順序不得更改。
+tags:
+  - 勝負判定
+  - 賽制
+  - 延長賽
+  - FIDA
+source_page: FIDA Drone Soccer Rule Book (Class 40, 5th Revision) p.29
