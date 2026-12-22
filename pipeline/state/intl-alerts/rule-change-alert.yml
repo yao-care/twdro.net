@@ -1,12 +1,15 @@
-detected_at: '2026-08-27'
+detected_at: '2026-12-22'
 note: 官方規則頁指紋變更。請人工比對官方頁，必要時**手動**更新 rulebooks/rules——切勿自動改寫官方規則。
 pages:
 - url: https://www.dronesoccer.org/images/dronesoccer/desktop-rule.svg
   content_hash: 3c5929062bc392b41c1588b1b2c80408fc9458aa872793093d0285faf5f6a95b
+  fetched_ok: true
+- url: https://www.dronesoccer.org/static/files/Rule-book-1.pdf
+  content_hash: 48e7eadb911a2cbc8d023ccf423fdc2d9c395de5c4d48440539f3ea883adc049
   fetched_ok: true
 - url: https://www.dronesoccer.org/static/files/Rule-book-2.pdf
   content_hash: 0e29aa6555e44fac9fe9f1bd75788ed7c21b36e271deccaab1cf6ef5144ed6f3
   fetched_ok: true
 - url: https://www.fai.org/sites/default/files/documents/minutes_annex_7j_-_f9a_drone_soccer_rules.pdf
   content_hash: 72bfe5d008318f5dcfb412f5299d1644337e4bd6d5de0ceacefdbf7815d8dd24
-  fetched_ok: true
+  fetched_ok: false

@@ -111,6 +111,12 @@ class EventAnnouncements:
                 pages[u] = ""  # 單頁失敗不影響其他頁；下次再試
         return json.dumps(pages, ensure_ascii=False, sort_keys=True).encode("utf-8")
 
+    @staticmethod
+    def fingerprints(raw: bytes) -> dict[str, bytes | None]:
+        """每頁一個指紋；沒抓到的頁（空字串）回 None，不算變更（2026-12-22，同 intl_rules）。"""
+        return {u: h.encode("utf-8") if h else None
+                for u, h in json.loads(raw.decode("utf-8")).items()}
+
     def parse(self, raw: bytes) -> list[Record]:
         """從各頁 HTML 擷取賽事名稱候選，產出 draft 賽事 Record。"""
         pages = json.loads(raw.decode("utf-8"))

@@ -9,10 +9,12 @@ manifest（變更偵測狀態）一律隨自動併路徑進 main。
 """
 from __future__ import annotations
 import argparse
+import datetime
 import os
 import sys
 
 from pipeline.changedetect import Manifest, content_hash
+from pipeline.health import DEFAULT_HEALTH, FetchHealth
 from pipeline.emit import write_candidate
 from pipeline.report import Candidate, build_pr_body
 from pipeline.scrub import NER, scrub_record
@@ -24,22 +26,43 @@ PR_PATHS_PATH = "pipeline/state/pr-paths.txt"       # 人名警示候選 → 只
 PR_BODY_PATH = "pipeline/state/pr-body.md"          # 人名警示候選的 PR 內文
 
 
-def run_source(source, manifest_path: str, ner: NER) -> tuple[list[Candidate], bool]:
+def _fingerprints(source, raw: bytes) -> dict[str, bytes]:
+    """這一輪的指紋 {manifest key: bytes}。抓取失敗的部分不出現＝沿用上次。
+
+    多網址的來源實作 fingerprints(raw)，每個網址一個 key，值為 None 代表這輪沒抓到。
+    混成一個指紋的話，一個網址暫時掛掉就會讓整包看起來「變了」（2026-12-22）。
+    """
+    split = getattr(source, "fingerprints", None)
+    if callable(split):
+        return {f"{source.name}|{sub}": v for sub, v in split(raw).items() if v is not None}
+    single = getattr(source, "fingerprint", None)
+    return {source.name: single(raw) if callable(single) else raw}
+
+
+def run_source(source, manifest_path: str, ner: NER,
+               health_path: str | None = None) -> tuple[list[Candidate], bool]:
     """對單一來源跑完整流程。回傳（候選清單, 是否有變更）。
 
     無變更（hash 相同）→ 回傳空候選，不做事。
+    fetch 回 None＝這一輪整個沒抓到 → 一樣當作無變更，上次的狀態不動。
+    來源有 failures 屬性（{網址: 錯誤}）時另記進 fetch-health，見 health.py。
     """
     raw = source.fetch()
-    key = source.name
+    failures = getattr(source, "failures", None)
+    if health_path and failures is not None:
+        health = FetchHealth.load(health_path)
+        if health.update(source.name, failures, datetime.date.today()):
+            health.save(health_path)
+    if raw is None:
+        return [], False
     # 指紋預設吃整包 raw；來源可另外實作 fingerprint(raw)，把「與告警無關的雜訊」
     # 排除在變更偵測之外，同時仍讓 parse 看得到那些欄位並寫進 alert 檔。
     # 存在的理由是實測過的（2026-08-27）：county_edu_news 把 fetch_errors 放進 payload，
     # 於是任一個縣市 feed 在 runner 上逾時／504，指紋就變 → 開一個 matched: [] 的空 PR。
     # 錯誤要看得到（診斷對方改版），但不該當成「有新公告」的訊號。
-    fingerprint = getattr(source, "fingerprint", None)
-    h = content_hash(fingerprint(raw) if callable(fingerprint) else raw)
+    hashes = {k: content_hash(v) for k, v in _fingerprints(source, raw).items()}
     manifest = Manifest.load(manifest_path)
-    if not manifest.is_changed(key, h):
+    if not any(manifest.is_changed(k, h) for k, h in hashes.items()):
         return [], False
 
     candidates: list[Candidate] = []
@@ -48,7 +71,8 @@ def run_source(source, manifest_path: str, ner: NER) -> tuple[list[Candidate], b
         scrub = scrub_record(rec.data, rec.free_text_fields, ner)
         candidates.append(Candidate(slug=rec.slug, path=path, changed=True, scrub=scrub))
 
-    manifest.set(key, h)
+    for k, h in hashes.items():
+        manifest.set(k, h)
     manifest.save(manifest_path)
     return candidates, True
 
@@ -272,7 +296,7 @@ def main(argv: list[str]) -> int:
         from pipeline.scrub import ckip_ner
         ner = ckip_ner()
 
-    candidates, changed = run_source(source, args.manifest, ner)
+    candidates, changed = run_source(source, args.manifest, ner, DEFAULT_HEALTH)
 
     if not changed:
         _clear_state_files()

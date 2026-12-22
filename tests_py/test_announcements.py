@@ -93,3 +93,21 @@ def test_skips_url_already_cited_by_confirmed_event(tmp_path):
     recs2 = EventAnnouncements(content_root=str(tmp_path)).parse(
         _raw({"https://new.edu.tw/b.php": html}))
     assert len(recs2) == 1
+
+
+def test_failed_page_is_not_a_change(tmp_path):
+    """單頁抓不到（空字串）不參與變更偵測（2026-12-22）。"""
+    from pipeline.run import run_source
+
+    class Src(EventAnnouncements):
+        pages = {"https://a.tw": "x", "https://b.tw": "y"}
+        def fetch(self):
+            return json.dumps(self.pages).encode("utf-8")
+
+    src = Src(["https://a.tw", "https://b.tw"], content_root=str(tmp_path))
+    mp = str(tmp_path / "m.json")
+    assert run_source(src, mp, lambda _t: [])[1] is True
+    src.pages = {"https://a.tw": "", "https://b.tw": "y"}
+    assert run_source(src, mp, lambda _t: [])[1] is False
+    src.pages = {"https://a.tw": "", "https://b.tw": "y2"}
+    assert run_source(src, mp, lambda _t: [])[1] is True

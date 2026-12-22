@@ -19,6 +19,8 @@ jobs:
       - run: pip install -r pipeline/requirements-dev.txt
       - name: FAI/FIDA 規則頁指紋變更監控
         run: python -m pipeline.run --source fai_fida_rules
+      - name: 記錄抓取狀態（只有開始失敗與恢復時才有 commit）
+        run: bash pipeline/ci/commit-health.sh
       - name: 開 PR（若偵測到規則頁指紋變更）
         if: ${{ hashFiles('pipeline/state/pr-body.md') != '' }}
         uses: peter-evans/create-pull-request@v8
@@ -32,3 +34,6 @@ jobs:
           add-paths: |
             pipeline/state/intl-alerts/**
             pipeline/state/manifest.json
+      # 抓取失敗不再觸發變更告警；連續失敗 7 天（每週跑一次，7 天＝連兩輪）才讓 workflow 標記失敗、寄通知。
+      - name: 連續抓取失敗告警
+        run: python -m pipeline.health --source fai_fida_rules --days 7

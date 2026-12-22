@@ -1,7 +1,9 @@
 {
   "county_edu_news": "sha256:2353ade573e04159282876758c888618169fe67d6debcae1b34e755b898bf817",
-  "event_announcements": "sha256:f8442cd9045f62b0e0f3bd1809dc19752a685cf00c04a6f5ca1dbe26c3107cc5",
-  "fai_fida_rules": "sha256:55af6515c36ba979723a2a4e65f7d60d9292ec88ae0087e79902bfa1bb0f6129",
+  "fai_fida_rules|https://www.dronesoccer.org/images/dronesoccer/desktop-rule.svg": "sha256:db92b15d224c5db608c893079a5ab0d2764d5ff1dfd6938c05d867c1d87b2dd9",
+  "fai_fida_rules|https://www.dronesoccer.org/static/files/Rule-book-1.pdf": "sha256:d6321f98556b103b66d57dcc10327312caccd38c33de8ea5b0f9f066278bb2dd",
+  "fai_fida_rules|https://www.dronesoccer.org/static/files/Rule-book-2.pdf": "sha256:f386b07ab6bb0ba09fc2c9633857d7c0ca1b38e349574e618c8929aafecd0ae2",
+  "fai_fida_rules|https://www.fai.org/sites/default/files/documents/minutes_annex_7j_-_f9a_drone_soccer_rules.pdf": "sha256:87cec9f83ff1efd699e0a70da9619fa7ee6fa9c20a9c3080b524a725ff65b4e0",
   "moe_schools": "sha256:cbf1c9f96d0a7bdbcb8e5f480e317cc538d6eb77b1a903edd3dc5109ccbd6f45",
   "news_watch": "sha256:dea42177de2126cbcfe7be7c5c372275c5e1b21fcf175d8fe67e94db450a8fff",
   "organizer_articles": "sha256:7d10b9eb2e5d471e777f93671d22baaa98abba725dfcc442f875d85b1fe4e031"

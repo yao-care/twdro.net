@@ -2,7 +2,7 @@ import json
 import os
 
 from pipeline.run import (
-    _load_source, route_intl_alerts,
+    _load_source, route_intl_alerts, run_source,
     AUTO_PATHS_PATH, PR_PATHS_PATH, PR_BODY_PATH,
 )
 from pipeline.report import Candidate
@@ -78,3 +78,38 @@ def test_default_urls_hold_only_byte_stable_rule_files():
     """
     assert "https://www.dronesoccer.org/dronesoccer/rules" not in DEFAULT_URLS
     assert all(u.rsplit("?", 1)[0].endswith((".pdf", ".svg")) for u in DEFAULT_URLS), DEFAULT_URLS
+
+
+def test_fida_class40_rulebook_is_watched():
+    """站上 rulebooks/fida-2026 引用的那一份必須在監看清單裡（2026-12-22 前漏了它）。"""
+    assert "https://www.dronesoccer.org/static/files/Rule-book-1.pdf" in DEFAULT_URLS
+
+
+def test_failed_page_is_not_a_change_but_real_change_still_alerts(tmp_path, monkeypatch):
+    """抓不到 ≠ 規則變了；同時別頁真的變了仍要告警（2026-11 FAI 403 誤報的回歸測試）。"""
+    monkeypatch.chdir(tmp_path)
+    a, b = "https://a.org/r.pdf", "https://b.org/r.pdf"
+    content = {a: b"A1", b: b"B1"}
+
+    class Resp:
+        def __init__(self, c): self.content = c
+        def raise_for_status(self):
+            if self.content is None:
+                raise RuntimeError("403")
+    monkeypatch.setattr("requests.get", lambda u, **k: Resp(content[u]))
+
+    def run():
+        return run_source(IntlRules([a, b]), "m.json", lambda _t: [], "health.json")[1]
+
+    assert run() is True          # 建立基準
+    assert run() is False
+    content[a] = None
+    assert run() is False         # 抓不到：不告警
+    assert a in json.load(open("health.json", encoding="utf-8"))["fai_fida_rules"]
+    content[b] = b"B2"
+    assert run() is True          # 另一頁真的變了：照樣告警
+    content[a] = b"A1"
+    assert run() is False         # 恢復且內容相同：不告警，失敗紀錄清掉
+    assert json.load(open("health.json", encoding="utf-8")) == {}
+    content[a] = b"A2"
+    assert run() is True

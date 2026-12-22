@@ -2,7 +2,7 @@ import json
 import os
 
 from pipeline.run import (
-    _load_source, route_organizer_alerts,
+    _load_source, route_organizer_alerts, run_source,
     AUTO_PATHS_PATH, PR_PATHS_PATH, PR_BODY_PATH,
 )
 from pipeline.report import Candidate
@@ -96,20 +96,39 @@ def test_fetch_accepts_data_wrapped_payload(monkeypatch):
     assert [r["slug"] for r in rows] == ["a"]
 
 
-# 抓取失敗沿用上次清單 → hash 不變 → 不會被誤判成「文章全刪」而發假告警。
-def test_fetch_failure_falls_back_to_previous_slugs(tmp_path, monkeypatch):
+# 抓取失敗 → 回 None、上次狀態一個位元組都不動、不開 PR，只記一筆失敗。
+# 2026-09 起的實例：官網回 500，舊寫法回「只有 slug 的清單」→ 指紋變 → 每天一個假告警 PR。
+def test_fetch_failure_keeps_previous_state_and_records_failure(tmp_path, monkeypatch):
     alert_dir = tmp_path / "pipeline" / "state" / "organizer-alerts"
     alert_dir.mkdir(parents=True)
     (alert_dir / f"{ALERT_SLUG}.yml").write_text(
-        "articles:\n  - slug: a\n  - slug: b\n", encoding="utf-8",
+        "articles:\n  - slug: a\n    title: 舊標題\n", encoding="utf-8",
     )
+    before = (alert_dir / f"{ALERT_SLUG}.yml").read_bytes()
+    monkeypatch.chdir(tmp_path)
+    (tmp_path / "m.json").write_text('{"organizer_articles": "sha256:old"}', encoding="utf-8")
 
     def boom(*a, **k):
         raise RuntimeError("503")
     monkeypatch.setattr("requests.get", boom)
-    rows = json.loads(
-        OrganizerArticles(content_root=str(tmp_path)).fetch().decode("utf-8"))
-    assert [r["slug"] for r in rows] == ["a", "b"]
+    src = OrganizerArticles("https://x.org/api", content_root=str(tmp_path))
+    cands, changed = run_source(src, "m.json", lambda _t: [], "health.json")
+    assert (cands, changed) == ([], False)
+    assert (alert_dir / f"{ALERT_SLUG}.yml").read_bytes() == before
+    assert json.loads((tmp_path / "m.json").read_text()) == {"organizer_articles": "sha256:old"}
+    health = json.loads((tmp_path / "health.json").read_text(encoding="utf-8"))
+    assert "503" in health["organizer_articles"]["https://x.org/api"]["error"]
+
+
+def test_empty_or_malformed_payload_counts_as_failure(monkeypatch):
+    for payload in ([], {"data": []}, {"error": "x"}, "oops"):
+        class FakeResp:
+            def raise_for_status(self): pass
+            def json(self, _p=payload): return _p
+        monkeypatch.setattr("requests.get", lambda *a, **k: FakeResp())
+        src = OrganizerArticles()
+        assert src.fetch() is None
+        assert src.failures
 
 
 def test_load_source_default_and_env(monkeypatch):

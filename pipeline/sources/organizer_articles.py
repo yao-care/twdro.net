@@ -20,7 +20,9 @@
   本 adapter 絕不寫 `src/content/events/`，只產 alert 供人工判讀。
 - **只對「新文章」告警，不對內文編輯告警**：指紋只取 `(id, slug, title, publishedAt,
   category)`，刻意**丟掉文章本文**。否則協會修一個錯字就觸發告警，很快就沒人看了。
-- **抗暫時性錯誤**：抓取失敗沿用上次已知清單，避免 5xx／逾時被誤判成「文章全刪」。
+- **抗暫時性錯誤**：抓取失敗回 None，上次的清單與指紋原封不動，失敗另記天數（health.py）。
+  原本是「回上次的 slug、其他欄位留空」，指紋必然改變，2026-09 起每天開一個把已知標題
+  洗成空白的假告警 PR（2026-12-22 修）。
 - **標示疑似成績文**：標題或分類命中成績關鍵字者在 alert 裡標 `looks_like_results`，
   讓人工一眼知道該不該立刻去補 events YAML。
 """
@@ -63,6 +65,7 @@ class OrganizerArticles:
         self.url = url or DEFAULT_URL
         # content_root 供測試指向暫存目錄；正式執行用 repo 根目錄（"."）。
         self.content_root = content_root
+        self.failures: dict[str, str] = {}
 
     def _prev_slugs(self) -> set[str]:
         """讀上一輪 alert 檔已知的文章 slug，用來算出「這輪多了哪幾篇」。"""
@@ -79,23 +82,26 @@ class OrganizerArticles:
                 out.add(s)
         return out
 
-    def fetch(self) -> bytes:
+    def fetch(self) -> bytes | None:
         """抓文章清單，回傳正規化後的 JSON bytes（只含指紋欄位、依 slug 排序）。
 
-        抓取失敗時回上一輪的 slug 清單（欄位留空），使 hash 不變＝不誤觸告警。
+        抓取失敗（含回傳不是文章清單）回 None：不動上次狀態，只記一筆失敗。
         """
         try:
             r = requests.get(self.url, timeout=60,
                              headers={"User-Agent": "twdro-pipeline/1.0"})
             r.raise_for_status()
             payload = r.json()
-        except Exception:
-            prev = sorted(self._prev_slugs())
-            return json.dumps([{"slug": s} for s in prev],
-                              ensure_ascii=False, sort_keys=True).encode("utf-8")
+            # API 可能回陣列，或包在 {"data": [...]} 裡——兩種都接。
+            rows = payload if isinstance(payload, list) else payload.get("data")
+            # 空清單也算失敗：官網故障時可能回 200 配空資料，照收會變成「文章全刪」。
+            if not isinstance(rows, list) or not rows:
+                raise ValueError("回應裡沒有文章清單")
+        except Exception as exc:  # noqa: BLE001 — 任何失敗都沿用上次狀態
+            self.failures = {self.url: f"{type(exc).__name__}: {exc}"}
+            return None
+        self.failures = {}
 
-        # API 可能回陣列，或包在 {"data": [...]} 裡——兩種都接。
-        rows = payload if isinstance(payload, list) else (payload.get("data") or [])
         norm = [
             {k: row.get(k) for k in FINGERPRINT_FIELDS if row.get(k) is not None}
             for row in rows if isinstance(row, dict)

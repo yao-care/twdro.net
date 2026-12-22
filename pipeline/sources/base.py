@@ -16,8 +16,8 @@ class Source(Protocol):
     name: str
     out_dir: str
 
-    def fetch(self) -> bytes:
-        """抓取原始資料（bytes），供 hash 存證與 parse。"""
+    def fetch(self) -> bytes | None:
+        """抓取原始資料（bytes），供 hash 存證與 parse。整個沒抓到回 None＝沿用上次狀態。"""
         ...
 
     def parse(self, raw: bytes) -> list[Record]:
