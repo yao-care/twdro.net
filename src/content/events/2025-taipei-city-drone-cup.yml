@@ -1,5 +1,5 @@
 title: 臺北市 114 年度無人機競賽
-subtitle: 由臺北市無人機教育中心推出，首度增設「無人機足球賽」；採兩分鐘限時分組對抗，總獎勵 12 萬元、第一名 5,000 元，並設裁判特別獎
+subtitle: 由臺北市無人機教育中心推出，首度增設「無人機足球賽」；國小、國中、高中職三組得獎名單已公布；採兩分鐘限時分組對抗，總獎勵 12 萬元、第一名 5,000 元，並設裁判特別獎
 event_series: 縣市級賽事
 level: 縣市
 status: completed
@@ -14,6 +14,33 @@ schedule:
   venue_name: 臺北市立木柵高級工業職業學校
   city: 臺北市
   district: 文山區
+eligibility:
+  education_levels: [國小, 國中, 高中]
+results:
+  # 照官方得獎名單 PDF 的無人機足球賽三組抄錄；同一份名單的遙控障礙賽、應用賽不是無人機足球，不收。
+  # 名單含裁判特別獎，它不是名次，放 other_places 並照原文寫。
+  divisions:
+    - name: 國民小學組
+      champion_team: 陝耀登場（彰化 陝西國小）
+      runner_up_team: HUAXING SUPERKID（臺北 華興中學國小部）
+      # 名單上兩隊都是第 3 名。
+      third_place_team:
+        - HUAXING CHA CHA FLYERS（臺北 華興中學國小部）
+        - 三個糾察隊（臺北 復興實驗高中國小部）
+    - name: 國民中學組
+      champion_team: 全村的希望（南投 南崗國中）
+      runner_up_team: 瑠公足球隊（臺北 瑠公國中）
+      third_place_team: 再造奇蹟（南投 社寮國中）
+      other_places:
+        - place: 裁判特別獎
+          team: 黃金右腳（臺北 新興國中）
+    - name: 普高技高組
+      champion_team: 新興高中（桃園市 新興高中）
+      runner_up_team: 康橋秀岡 A（新北 康橋高中）
+      third_place_team: 到底行不行（臺北 木柵高工）
+      other_places:
+        - place: 裁判特別獎
+          team: 飛基金手套（基隆 基隆商工）
 verification: official
 sources:
   - type: gov_announcement
@@ -22,4 +49,18 @@ sources:
     publisher: 臺北市政府教育局
     published_at: "2025-09-16"
     retrieved_at: "2026-08-27"
+    trust_level: A
+  - type: gov_announcement
+    title: 臺北市 114 年度無人機競賽得獎隊伍名單（PDF，無人機足球賽三組）
+    url: https://techpro.tp.edu.tw/techpro-server/documents/0ec53d86-0792-48e1-b5c2-89f2face5aba
+    publisher: 臺北市科技教育網（臺北市政府教育局）
+    published_at: "2025-12-30"
+    retrieved_at: "2026-12-22"
+    trust_level: A
+  - type: gov_announcement
+    title: 臺北市 114 年度無人機競賽得獎隊伍（公告頁）
+    url: https://techpro.tp.edu.tw/news/9f3ec21b-06dc-439a-b873-c9429b9e6137
+    publisher: 臺北市科技教育網（臺北市政府教育局）
+    published_at: "2025-12-30"
+    retrieved_at: "2026-12-22"
     trust_level: A

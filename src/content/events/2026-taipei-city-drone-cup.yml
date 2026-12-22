@@ -1,0 +1,69 @@
+title: 臺北市 115 年度無人機競賽
+subtitle: 無人機足球賽分國小、國中、高中職三組，得獎名單已公布；第一名獲 5,000 元禮券，另設裁判特別獎
+event_series: 縣市級賽事
+level: 縣市
+status: completed
+event_type: 市級競賽
+organizer: 臺北市政府教育局（臺北市無人機教育中心）
+organizer_slugs:
+  - taipei-doe
+rule_system: OTHER
+schedule:
+  registration_start: "2026-10-22"
+  registration_end: "2026-11-04"
+  # 日期與地點出自教育局賽前新聞稿；得獎名單本身沒有寫。
+  event_start: "2026-12-05"
+  event_end: "2026-12-05"
+  venue_name: 臺北市立木柵高級工業職業學校
+  city: 臺北市
+  district: 文山區
+eligibility:
+  education_levels: [國小, 國中, 高中]
+results:
+  # 照官方得獎名單 PDF 的無人機足球賽三組抄錄；同一份名單的遙控障礙賽、應用賽不是無人機足球，不收。
+  # 名單含裁判特別獎，它不是名次，放 other_places 並照原文寫。
+  divisions:
+    - name: 國民小學組
+      champion_team: 恆興疾風隊（新竹 十興國小）
+      runner_up_team: 九九峰來的大荔枝（南投 平林國小）
+      third_place_team: HX-SK（臺北 華興中學國小部）
+      other_places:
+        - place: 裁判特別獎
+          team: 聖誕 13（臺北 大直國小）
+    - name: 國民中學組
+      champion_team: 社寮新希望（南投 社寮國中）
+      runner_up_team: 權民 I 飛行中隊（臺北 民權國中）
+      third_place_team: HX-新星（臺北 華興中學國中部）
+      other_places:
+        - place: 裁判特別獎
+          team: 球你飛進去（臺北 敦化國中）
+    - name: 普高技高組
+      champion_team: 阿銘牛肉湯（臺北 復興實驗高中）
+      runner_up_team: 到底行不行（臺北 木柵高工）
+      third_place_team: 不知道（臺北 士林高商）
+      other_places:
+        - place: 裁判特別獎
+          team: 齡空飛躍 01（臺北 百齡高中）
+verification: official
+sources:
+  - type: gov_announcement
+    title: 臺北市 115 年度無人機競賽得獎隊伍名單（PDF，無人機足球賽三組）
+    url: https://techpro.tp.edu.tw/techpro-server/documents/b5e9021c-b388-4a8d-9a9d-7ff27608cc3c
+    publisher: 臺北市科技教育網（臺北市政府教育局）
+    published_at: "2026-12-18"
+    retrieved_at: "2026-12-22"
+    trust_level: A
+  - type: gov_announcement
+    title: 臺北市 115 年度無人機競賽得獎隊伍（公告頁）
+    url: https://techpro.tp.edu.tw/news/484ace85-edc8-4122-9068-e6f8db179bc9
+    publisher: 臺北市科技教育網（臺北市政府教育局）
+    published_at: "2026-12-18"
+    retrieved_at: "2026-12-22"
+    trust_level: A
+  - type: gov_announcement
+    title: 震境突圍搶生機！北市115年無人機競賽首創震災廢墟搜救應用賽（賽前新聞稿，日期與地點）
+    url: https://www.gov.taipei/News_Content.aspx?n=F0DDAF49B89E9413&sms=72544237BBE4C5F6&s=3C7502C054C55752
+    publisher: 臺北市政府教育局
+    published_at: "2026-10-19"
+    retrieved_at: "2026-12-22"
+    trust_level: A
