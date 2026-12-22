@@ -1,5 +1,5 @@
 title: 115 年新竹縣教育科技盃無人機足球公開賽
-subtitle: 初賽在敏實科技大學、決賽移師新竹縣體育館，初賽規模擴增至 72 隊
+subtitle: 10 月 17–18 日於新竹縣體育館舉行，分有刷新秀、有刷菁英與無刷三組；原訂 10 月 3 日在敏實科技大學的初賽已取消，簡章的 72 隊是規劃名額
 event_series: 新竹縣教育科技盃無人機足球公開賽
 level: 地方
 status: completed
@@ -8,13 +8,32 @@ organizer: 新竹縣政府教育局／台北市電腦商業同業公會（協辦
 rule_system: FAI
 rulebook: fai-f9a-b-2026
 schedule:
-  event_start: "2026-10-03"
+  # 官網 2026-09-21 公告：因實際報名隊伍數量調整，原訂 10/03 敏實科技大學的初賽取消，
+  # 所有賽事統一於 10/17、10/18 進行。2026-12-22 前本檔誤留初賽日期。
+  event_start: "2026-10-17"
   event_end: "2026-10-18"
-  venue_name: 新竹縣體育館（決賽）／敏實科技大學（初賽）
+  venue_name: 新竹縣體育館
   city: 新竹縣
 competition:
   drone_class: F9A-B
-verification: source_confirmed
+results:
+  # 隊名與學校照賽事官網得獎名單（2026-10-19 公告，三組十隊）；學校名用站上既有簡寫。
+  divisions:
+    - name: F9A-B 有刷新秀組
+      champion_team: 恆興疾風Turbo隊（新竹 十興國小）
+      runner_up_team: 榮耀之翼（新竹 新社國小）
+      third_place_team: SLT2（新竹 勝利國中）
+      merit_teams:
+        - Cyclone（臺北 薇閣國小）
+        - 逐光飛翼（新竹 內思高工）
+        - 新社國小（新竹 新社國小）
+    - name: F9A-B 有刷菁英組
+      champion_team: 恆興疾風小麥隊（新竹 十興國小）
+      runner_up_team: SLT1（新竹 勝利國中）
+      third_place_team: 恆興疾風小禾隊（新竹 十興國小）
+    - name: F9A-B 無刷組
+      champion_team: 恆興疾風隊（新竹 十興國小）
+verification: organizer_verified
 sources:
   - type: news_article
     title: 竹縣無人機足球賽6/29開放報名 新興賽事廣受親子家庭熱烈響應
@@ -34,5 +53,12 @@ sources:
     title: 115 年新竹縣教育科技盃無人機足球公開賽官網（本屆賽事已圓滿完成、得獎名單）
     url: https://115hchccsoccer.netlify.app/
     publisher: 新竹縣教育科技盃大會
-    retrieved_at: "2026-10-28"
+    retrieved_at: "2026-12-22"
+    trust_level: A
+  - type: organizer_announcement
+    title: 重要通知：原訂 10/03 初賽取消，所有賽事統一於 10/17、10/18 進行
+    url: https://115hchccsoccer.netlify.app/news
+    publisher: 新竹縣教育科技盃大會
+    published_at: "2026-09-21"
+    retrieved_at: "2026-12-22"
     trust_level: A

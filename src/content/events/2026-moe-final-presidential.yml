@@ -1,5 +1,5 @@
 title: 2026 總統盃無人機競賽・全國決賽
-subtitle: 準決賽前 2 名晉級；冠軍獎金 5 萬元／亞軍 3 萬元
+subtitle: 2026 年 12 月 25 日在大臺南會展中心舉行；準決賽前 2 名晉級，冠軍獎金 5 萬元／亞軍 3 萬元。日期依參賽學校新聞稿與媒體報導，尚未查到教育部公告
 event_series: 教育部全國無人機足球競賽
 level: 全國
 status: announced
@@ -8,6 +8,10 @@ organizer: 教育部
 rule_system: MOE
 rulebook: moe-taiwan-2026
 schedule:
+  # 日期出處是晉級隊伍的學校供稿與中時報導（見 sources），2026-12-22 查核時未見教育部自己的公告。
+  # 經濟部同名的「總統盃無人機競賽」新聞稿也寫 12/25 同地點，但講的是另外三項非足球競賽，不拿來當本場出處。
+  event_start: "2026-12-25"
+  event_end: "2026-12-25"
   venue_name: 大臺南會展中心
   city: 臺南市
   district: 歸仁區
@@ -26,3 +30,17 @@ sources:
     publisher: 教育部
     retrieved_at: "2026-07-19"
     trust_level: A
+  - type: press_release
+    title: 實踐大學無人機足球再傳捷報 準決賽積分第一挺進總統盃總決賽（學校供稿，載明總決賽 12 月 25 日於大臺南會展中心）
+    url: https://www.cna.com.tw/postwrite/chi/445992
+    publisher: 中央社訊息服務（實踐大學供稿）
+    published_at: "2026-10-05"
+    retrieved_at: "2026-12-22"
+    trust_level: B
+  - type: news_article
+    title: 台南無人機足球協會成立 家扶兒率先體驗「魁地奇」飛行賽（提及 12 月 25 日總統盃無人機足球賽）
+    url: https://www.chinatimes.com/realtimenews/20260925001970-260421
+    publisher: 中時新聞網
+    published_at: "2026-09-25"
+    retrieved_at: "2026-12-22"
+    trust_level: B
