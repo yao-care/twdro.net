@@ -20,6 +20,9 @@ const jsonld = collectionPageJsonLd({
     <a class="btn-action" href={url('/rules/compare')}>規則比較器（並排比較賽制）→</a>
     <a class="btn-outline" href={url('/rules/compare/#judging')} style="margin-left:10px">裁判編制與判決條文</a>
   </p>
+  <p class="text-muted" style="margin:0 0 24px">
+    還不清楚比賽怎麼打，先看<a href={url('/learn/what-is-drone-soccer')}>什麼是無人機足球</a>，再回來對照條文。
+  </p>
   {SYSTEMS.map(([sys, label]) => {
     const list = books.filter((b) => b.data.rule_system === sys);
     return list.length ? (
