@@ -31,20 +31,20 @@ const jsonld = sportsTeamJsonLd({
 <BaseLayout title={`${d.name} | twdro.net`} description={d.introduction} heroTitle={d.name} heroDesc={d.english_name}>
   <script type="application/ld+json" slot="head" set:html={JSON.stringify(jsonld)} />
   <Breadcrumb items={[{ name: '首頁', href: '/' }, { name: '隊伍', href: '/teams/' }, { name: d.name, href: `/teams/${team.id}/` }]} />
-  <section class="panel">
+  <section class="sec">
     <ul class="data-list">
       <li><span class="k">類型</span><span class="v">{TYPE_LABEL[d.team_type] ?? d.team_type}</span></li>
-      {d.organization && orgName && <li><span class="k">所屬單位</span><span class="v"><a href={url(`/organizations/${d.organization}`)} style="font-weight:650">{orgName} →</a></span></li>}
+      {d.organization && orgName && <li><span class="k">所屬單位</span><span class="v"><a href={url(`/organizations/${d.organization}`)}>{orgName} →</a></span></li>}
       <li><span class="k">所在地</span><span class="v">{[d.city, d.district].filter(Boolean).join(' ') || '—'}</span></li>
       {d.recruitment_status && <li><span class="k">招募狀態</span><span class="v">{d.recruitment_status}</span></li>}
       <li><span class="k">資料狀態</span><span class="v">{verificationLabel(d.verification)}</span></li>
     </ul>
-    {d.introduction && <p style="margin:18px 0 0">{d.introduction}</p>}
+    {d.introduction && <p>{d.introduction}</p>}
   </section>
   {d.sources && d.sources.length > 0 && (
-    <section class="panel">
+    <section class="sec">
       <SourceBlock sources={d.sources} verification={d.verification} title={d.name} />
     </section>
   )}
-  <p class="text-muted" style="font-size:1rem;margin-top:16px">本頁僅呈現隊伍層級公開資訊，不含選手個人資料。</p>
+  <p class="note">本頁僅呈現隊伍層級公開資訊，不含選手個人資料。</p>
 </BaseLayout>

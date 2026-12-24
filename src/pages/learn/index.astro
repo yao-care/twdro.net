@@ -14,17 +14,17 @@ const jsonld = collectionPageJsonLd({
 });
 
 ---
-<BaseLayout title="認識無人機足球（無人機飛球）：新手入門、規則與器材 | twdro.net" heroTitle="認識無人機足球" heroDesc="從入門、規則、器材到參賽與教學，一次讀懂無人機足球。">
+<BaseLayout title="認識無人機足球（無人機飛球）：新手入門、規則與器材 | twdro.net" heroTitle="認識無人機足球" heroDesc="從入門、規則、器材到參賽與教學，一次讀懂無人機足球。" photo="pitch">
   <script type="application/ld+json" slot="head" set:html={JSON.stringify(jsonld)} />
   {LEARN_CATEGORY_ORDER.map((cat) => {
     const list = articles.filter((a) => a.data.category === cat);
     return list.length ? (
-      <section>
-        <h2 class="group-title">{learnCategoryLabel(cat)}</h2>
-        <ul class="card-grid">
+      <section class="sec">
+        <h2>{learnCategoryLabel(cat)}</h2>
+        <ul class="names">
           {list.map((a) => (
             <li>
-              <a class="card-link" href={url(`/learn/${a.id}`)}>
+              <a href={url(`/learn/${a.id}`)}>
                 <span class="name">{a.data.title}</span>
                 {a.data.description && <span class="meta">{a.data.description}</span>}
               </a>
@@ -34,5 +34,5 @@ const jsonld = collectionPageJsonLd({
       </section>
     ) : null;
   })}
-  <p class="text-muted" style="margin-top:8px">還有其他疑問？看 <a href={url('/faq/')} style="font-weight:650">常見問題 FAQ</a>，或用 <a href={url('/search/')}>站內搜尋</a>。</p>
+  <p class="note">還有其他疑問？看 <a href={url('/faq/')}>常見問題 FAQ</a>，或用 <a href={url('/search/')}>站內搜尋</a>。</p>
 </BaseLayout>

@@ -32,7 +32,6 @@ const books = (await getCollection('rulebooks')).map((b) => ({
 
 const dataJson = JSON.stringify({ models, books, batteryUnit });
 const cheapest = models[0], dearest = models[models.length - 1];
-const field = 'display:block;width:100%;font-size:1.05rem;padding:10px 12px;margin-top:6px;border:1px solid var(--color-border);border-radius:9px;background:var(--color-surface)';
 
 const metaDescription =
   `無人機足球一整隊要花多少錢？選賽事與隊伍規模，直接算出球機、備援機、電池與備品的總預算，`
@@ -58,9 +57,38 @@ const crumbs = breadcrumbJsonLd([
   <script type="application/ld+json" slot="head" set:html={JSON.stringify(jsonld)} />
   <script type="application/ld+json" slot="head" set:html={JSON.stringify(crumbs)} />
 
-  <section class="panel" style="margin-bottom:20px">
+  <form id="bg-form" class="tool">
+    <label>目標賽事規則
+      <select id="bg-rule" class="field">
+        {books.map((b) => <option value={b.id}>{b.name}</option>)}
+      </select>
+      <span class="sub" id="bg-rule-hint"></span>
+    </label>
+    <label>球機機型
+      <select id="bg-model" class="field">
+        {models.map((m) => <option value={m.id}>{m.name}　{m.note}</option>)}
+      </select>
+    </label>
+    <div class="tool-grid">
+      <label>上場台數 <input id="bg-active" type="number" inputmode="numeric" min="1" max="20" value="5" class="field" /></label>
+      <label>備援機 <input id="bg-spare" type="number" inputmode="numeric" min="0" max="20" value="1" class="field" /></label>
+      <label>每台額外電池 <input id="bg-battery" type="number" inputmode="numeric" min="0" max="20" value="2" class="field" /></label>
+      <label>備品預留 (%) <input id="bg-spares" type="number" inputmode="numeric" min="0" max="50" value="10" class="field" /></label>
+    </div>
+    <button type="submit" class="btn-action">算這一隊要多少</button>
+  </form>
+
+  <div id="bg-result" class="tool-out" aria-live="polite"></div>
+
+  <p class="tool-note">
+    試算不含場地、報名費、運費與保固方案；標註「教育單位／課程用專案」的品項，
+    實際條件需與廠商洽談。價格資料的完整內容與來源見
+    <a href={url('/equipment/')}>器材與價格總覽</a>。
+  </p>
+
+  <section class="sec">
     <h2>為什麼要算整隊，而不是算一台</h2>
-    <p style="margin:0">
+    <p>
       查價格查到的都是單機價，但真正要編的預算是一整隊：上場台數由賽事規則決定，
       撞壞了要有備援機，電池是消耗品，槳與防護框會一直耗損。
       這頁把這幾筆一次算完，數字全部取自本站收錄的機型與規則資料，
@@ -69,38 +97,9 @@ const crumbs = breadcrumbJsonLd([
     </p>
   </section>
 
-  <form id="bg-form" class="panel" style="display:grid;gap:16px;max-width:40rem;margin:0 0 20px">
-    <label>目標賽事規則
-      <select id="bg-rule" style={field}>
-        {books.map((b) => <option value={b.id}>{b.name}</option>)}
-      </select>
-      <span class="bg-hint text-muted" id="bg-rule-hint" style="display:block;margin-top:6px;font-size:0.92rem"></span>
-    </label>
-    <label>球機機型
-      <select id="bg-model" style={field}>
-        {models.map((m) => <option value={m.id}>{m.name}　{m.note}</option>)}
-      </select>
-    </label>
-    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(9rem,1fr));gap:12px">
-      <label>上場台數 <input id="bg-active" type="number" inputmode="numeric" min="1" max="20" value="5" style={field} /></label>
-      <label>備援機 <input id="bg-spare" type="number" inputmode="numeric" min="0" max="20" value="1" style={field} /></label>
-      <label>每台額外電池 <input id="bg-battery" type="number" inputmode="numeric" min="0" max="20" value="2" style={field} /></label>
-      <label>備品預留 (%) <input id="bg-spares" type="number" inputmode="numeric" min="0" max="50" value="10" style={field} /></label>
-    </div>
-    <button type="submit" class="btn-action" style="margin-top:4px">算這一隊要多少 →</button>
-  </form>
-
-  <div id="bg-result"></div>
-
-  <p class="tool-note">
-    試算不含場地、報名費、運費與保固方案；標註「教育單位／課程用專案」的品項，
-    實際條件需與廠商洽談。價格資料的完整內容與來源見
-    <a href={url('/equipment/')}>器材與價格總覽</a>。
-  </p>
-
-  <section class="panel" style="margin-top:24px">
+  <section class="sec">
     <h2>算完之後</h2>
-    <ul style="margin:0;padding-left:1.4em">
+    <ul class="dots">
       <li>想知道各價位帶買到的是什麼，看 <a href={url('/learn/entry-cost/')}>無人機足球價格與入門預算</a>。</li>
       <li>還沒決定機型，先對準賽事規格：<a href={url('/learn/choosing-your-first-drone/')}>第一台球機怎麼挑</a>、<a href={url('/equipment/compliance-check/')}>球機合規檢查器</a>。</li>
       <li>要以學校名義採購的，先看 <a href={url('/learn/drone-registration-and-licence/')}>球機要不要註冊、老師要不要考照</a>——學校所有的機器，法規要求與個人買不一樣。</li>
@@ -160,33 +159,43 @@ const crumbs = breadcrumbJsonLd([
         rule_id: ruleSel.value, model_id: chosen.id, drone_count: r.droneCount, total: r.total,
       });
 
-      const td = 'style="padding:.6rem .7rem;border-bottom:1px solid var(--color-border)"';
       const rows = r.lines.map((l) =>
-        `<tr><th style="text-align:left;padding:.6rem .7rem;border-bottom:1px solid var(--color-border);color:var(--color-text-muted);font-weight:600">${l.label}</th>`
-        + `<td ${td}>${l.detail}</td><td ${td} align="right"><strong>${money(l.amount)}</strong></td></tr>`).join('');
+        `<tr><th scope="row">${l.label}</th><td>${l.detail}</td><td class="money">${money(l.amount)}</td></tr>`).join('');
 
       // 同一組條件換成別款機型會是多少——這是賣場給不了的那張表。
       const compare = models.map((m) => ({ m, total: build(m.price).total })).sort((a, b) => a.total - b.total);
       const compareRows = compare.map(({ m, total }) =>
-        `<tr${m.id === chosen.id ? ' style="background:var(--color-surface-muted)"' : ''}>`
-        + `<td ${td}>${m.id === chosen.id ? '▶ ' : ''}${m.name}</td><td ${td}>${m.note}</td>`
-        + `<td ${td} align="right"><strong>${money(total)}</strong></td></tr>`).join('');
+        `<tr${m.id === chosen.id ? ' class="chosen"' : ''}>`
+        + `<th scope="row">${m.name}${m.id === chosen.id ? '（目前選的）' : ''}<span class="sub">${m.note}</span></th>`
+        + `<td class="money">${money(total)}</td></tr>`).join('');
 
       const batteryNote = batteryUnit == null
-        ? '<p style="margin:12px 0 0;color:var(--color-text-muted);font-size:0.95rem">目前的器材資料推導不出單顆電池價，電池那一筆未列入試算。</p>'
-        : `<p style="margin:12px 0 0;color:var(--color-text-muted);font-size:0.95rem">單顆電池 ${money(batteryUnit)} 是推估值：取同一款球機「一機兩電」與「一機六電」兩個標價的差額除以顆數差，非廠商公告的電池單價。</p>`;
+        ? '<p class="note">目前的器材資料推導不出單顆電池價，電池那一筆未列入試算。</p>'
+        : `<p class="note">單顆電池 ${money(batteryUnit)} 是推估值：取同一款球機「一機兩電」與「一機六電」兩個標價的差額除以顆數差，非廠商公告的電池單價。</p>`;
 
       result.innerHTML =
-        `<div class="panel"><h2 style="margin-top:0">這一隊的預算：${money(r.total)}</h2>`
-        + `<p class="text-muted" style="margin:0 0 14px">${chosen.name}，共 ${r.droneCount} 台</p>`
-        + `<table class="data-table"><tbody>${rows}`
-        + `<tr><th style="text-align:left;padding:.6rem .7rem;font-weight:800">合計</th><td></td>`
-        + `<td style="padding:.6rem .7rem" align="right"><strong style="font-size:1.25rem">${money(r.total)}</strong></td></tr>`
-        + `</tbody></table>${batteryNote}</div>`
-        + `<div class="panel" style="margin-top:20px"><h2 style="margin-top:0">同樣的隊伍，換成其他機型</h2>`
-        + `<p class="text-muted" style="margin:0 0 14px">條件相同、只換球機，由低到高排列。單機價差不等於整隊價差——台數會把差距放大。</p>`
-        + `<table class="data-table"><tbody>${compareRows}</tbody></table></div>`;
-      result.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        `<h2 class="big-out">這一隊的預算：<b>${money(r.total)}</b></h2>`
+        + `<p>${chosen.name}，共 ${r.droneCount} 台</p>`
+        + `<table class="bg-lines"><tbody>${rows}`
+        + `<tr class="bg-total"><th scope="row">合計</th><td></td><td class="money">${money(r.total)}</td></tr>`
+        + `</tbody></table>${batteryNote}`
+        + `<h2>同樣的隊伍，換成其他機型</h2>`
+        + `<p>條件相同、只換球機，由低到高排列。單機價差不等於整隊價差——台數會把差距放大。</p>`
+        + `<table class="bg-other"><tbody>${compareRows}</tbody></table>`;
+      result.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'start' });
     });
   </script>
 </BaseLayout>
+<style is:global>
+  @media (max-width: 767px) {
+    .bg-lines tr { display: grid; grid-template-columns: minmax(0, 1fr) auto; padding: 12px 0; border-top: 1px solid var(--color-border); }
+    .page-content .bg-lines :is(th, td) { padding: 0; border: 0 !important; }
+    .bg-lines td:nth-child(2) { grid-row: 2; grid-column: 1 / -1; color: var(--color-text-muted); font-size: var(--text-note); }
+    .page-content .bg-lines .bg-total { border-top: 2px solid var(--color-text); }
+  }
+  .bg-total :is(th, td) { border-top: 2px solid var(--color-text) !important; font-size: var(--text-lead); font-weight: 800; }
+  .chosen { background: var(--color-brand-soft); box-shadow: inset 6px 0 0 var(--color-action); }
+  .chosen th { padding-left: 18px !important; }
+  #bg-result h2:not(.big-out) { margin: 44px 0 12px; }
+  #bg-form + .tool-out + .tool-note { margin-bottom: 40px; }
+</style>

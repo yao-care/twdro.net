@@ -31,15 +31,15 @@ const statusText = verification
       return `引用自${types}（信度 ${trusts}，未經第三方查核）`;
     })();
 ---
-<aside style="color:var(--color-text-muted);font-size:1rem">
-  <p style="margin:0 0 8px"><strong style="color:var(--color-text)">資料狀態：</strong>{statusText}</p>
-  <p style="margin:0 0 6px"><strong style="color:var(--color-text)">資料來源</strong></p>
-  <ul style="margin:0;padding-left:1.2em">
+<aside class="src">
+  <p><strong>資料狀態：</strong>{statusText}</p>
+  <p><strong>資料來源</strong></p>
+  <ul>
     {groups.map((g) => (
-      <li style="margin:.55rem 0">
-        {g.title && <span style="display:block;color:var(--color-text)">{g.title}</span>}
+      <li>
+        {g.title && <span class="src__title">{g.title}</span>}
         {g.items.map((s) => (
-          <span style="display:block;font-size:0.92rem">
+          <span class="src__item">
             <a
               href={s.url}
               rel="nofollow noopener"
@@ -55,8 +55,8 @@ const statusText = verification
             {s.published_at ? `｜發布 ${s.published_at}` : ''}
             {s.retrieved_at ? `｜查核 ${s.retrieved_at}` : ''}
             {s.unavailable_since && (
-              <span style="display:block">
-                <strong style="color:var(--color-text)">原公告已下架</strong>
+              <span class="src__item">
+                <strong>原公告已下架</strong>
                 （{s.unavailable_since} 確認）——本站內容依 {s.retrieved_at ?? '查核'} 當時可讀取的版本整理，連結保留供追溯。
               </span>
             )}
@@ -66,13 +66,22 @@ const statusText = verification
     ))}
   </ul>
   {showCorrection && (
-    <p style="margin:14px 0 0">
-      這頁的資料有誤？<a href={reportMailto} style="font-weight:650">來信 {CORRECTION_EMAIL} 回報</a>
+    <p>
+      這頁的資料有誤？<a href={reportMailto}>來信 {CORRECTION_EMAIL} 回報</a>
       ，或<a href={reportUrl} rel="noopener" target="_blank">在 GitHub 提交 ↗</a>
-      <span style="display:block;margin-top:4px;font-size:0.92rem">
+      <span class="sub">
         兩種方式都會預先帶入這一頁的網址。主辦單位與當事單位的回報優先處理。
         <a href={url('/about/correction/')}>更正流程</a>
       </span>
     </p>
   )}
 </aside>
+<style>
+  .src { color: var(--color-text-muted); font-size: var(--text-note); line-height: 1.7; }
+  .src strong, .src__title { color: var(--color-text); }
+  .src p { margin: 0 0 8px; }
+  .src ul { margin: 0; padding: 0; list-style: none; }
+  .src li { padding: 9px 0; border-top: 1px solid var(--color-border); }
+  .src__title, .src__item { display: block; overflow-wrap: anywhere; }
+  .src > p:last-child:not(:first-child) { margin-top: 14px; }
+</style>

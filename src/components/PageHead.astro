@@ -1,0 +1,41 @@
+---
+// 內頁共用頁首。有照片：電腦版左字右圖、手機版字在上圖在下。沒有照片：標題與說明左右兩欄，右上角一個球門環。
+import Heading from './Heading.astro';
+import Photo from './Photo.astro';
+import type { PhotoId } from '../lib/photos';
+interface Props { title: string; desc?: string; photo?: PhotoId; }
+const { title, desc, photo } = Astro.props;
+---
+<section class:list={['head', 'on-dark', photo ? 'head--photo' : 'head--plain']}>
+  <div class="head__text">
+    <h1><Heading text={title} /></h1>
+    {desc && <p>{desc}</p>}
+  </div>
+  {photo && <Photo id={photo} class="head__photo" sizes="(min-width: 1024px) 54vw, 100vw" eager />}
+</section>
+<style>
+  .head { background: var(--color-brand-dark); color: var(--color-text-on-dark); }
+  .head__text { width: var(--content-w); margin-inline: auto; padding-block: 26px 28px; }
+  h1 { margin: 0; font-size: clamp(1.4167rem, 1rem + 2.3vw, 2.6667rem); line-height: 1.2; letter-spacing: -0.02em; word-break: keep-all; overflow-wrap: anywhere; text-wrap: balance; }
+  p { max-width: 38rem; margin: 16px 0 0; font-size: var(--text-body); line-height: 1.7; }
+  .head :global(.head__photo figcaption) { width: var(--content-w); margin: 0 auto; padding-block: 10px 18px; }
+
+  .head--plain { position: relative; overflow: hidden; }
+  .head--plain::after {
+    content: ""; box-sizing: border-box; position: absolute; right: -50px; top: -50px; width: 140px; height: 140px;
+    border: 20px solid var(--color-action); border-radius: 50%;
+  }
+  .head--plain h1 { padding-right: 72px; }
+
+  @media (min-width: 1024px) {
+    .head--photo { display: grid; grid-template-columns: minmax(0, 46fr) minmax(0, 54fr); align-items: stretch; }
+    .head--photo .head__text { width: auto; margin: 0; padding: 64px 56px 56px max(1.5rem, calc((100vw - 74rem) / 2)); align-self: center; }
+    .head :global(.head__photo) { position: relative; min-height: 500px; }
+    .head :global(.head__photo img) { position: absolute; inset: 0; height: 100%; object-fit: cover; }
+    .head :global(.head__photo figcaption) { position: absolute; right: 0; bottom: 0; width: auto; margin: 0; padding: 8px 14px; background: var(--color-brand-dark); }
+    .head--plain .head__text { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); gap: 0 64px; align-items: end; padding: 72px 190px 56px 0; }
+    .head--plain h1 { padding-right: 0; }
+    .head--plain p { margin: 0; }
+    .head--plain::after { right: -90px; top: -90px; width: 280px; height: 280px; border-width: 40px; }
+  }
+</style>

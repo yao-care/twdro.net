@@ -26,8 +26,8 @@ const events = (await getCollection('events'))
   });
 ---
 {events.length > 0 && (
-  <div style="overflow-x:auto">
-    <table class="data-table">
+  <div>
+    <table class="rows">
       <thead>
         <tr>
           <th scope="col">日期</th><th scope="col">{itemLabel}</th>
@@ -52,6 +52,6 @@ const events = (await getCollection('events'))
     </table>
   </div>
 )}
-<p class="text-muted" style="margin-top:20px">
+<p class="note">
   賽程以主辦單位公告為準，點進去可看場地、來源連結與查核日期。完整清單見 <a href={url('/events/')}>賽事總覽</a>。
 </p>

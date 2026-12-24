@@ -66,23 +66,23 @@ const heroDesc = `制定：${d.organization}｜版本：${d.version}${effectiveD
 <BaseLayout title={`${d.name} | twdro.net`} heroTitle={d.name} heroDesc={heroDesc}>
   <Breadcrumb items={[{ name: '首頁', href: '/' }, { name: '規則', href: '/rules/' }, { name: d.name, href: `/rules/${book.id}/` }]} />
   {d.source_document_url && (
-    <p style="margin:0 0 20px"><a href={d.source_document_url} rel="nofollow noopener" target="_blank" style="font-weight:650">原始官方文件 ↗</a></p>
+    <p><a href={d.source_document_url} rel="nofollow noopener" target="_blank">原始官方文件 ↗</a></p>
   )}
   {org && (
-    <p style="margin:0 0 20px">
-      這套規則由 <a href={url(`/organizations/${org.id}/`)} style="font-weight:650">{org.data.name} →</a> 訂定。
+    <p>
+      這套規則由 <a href={url(`/organizations/${org.id}/`)}>{org.data.name}</a> 訂定。
     </p>
   )}
   {specRows.length > 0 && (
-    <section class="panel">
+    <section class="sec">
       <h2>賽制規格</h2>
-      <div style="overflow-x:auto">
-        <table class="data-table" style="min-width:100%">
+      <div>
+        <table class="spec">
           <tbody>
             {specRows.map((row) => (
               <tr>
-                <th scope="row" style="text-align:left;padding:.55rem .7rem;border-bottom:1px solid var(--color-border);color:var(--color-text-muted);font-weight:600;white-space:nowrap">{row.label}</th>
-                <td style="padding:.55rem .7rem;border-bottom:1px solid var(--color-border)">{row.value}</td>
+                <th scope="row">{row.label}</th>
+                <td>{row.value}</td>
               </tr>
             ))}
           </tbody>
@@ -91,25 +91,37 @@ const heroDesc = `制定：${d.organization}｜版本：${d.version}${effectiveD
     </section>
   )}
   {rules.length > 0 ? (
-    <section class="panel">
+    <section class="sec">
       <h2>條文</h2>
+      <div>
       {chapters.map((chapter) => (
         <div>
-          {chapter.name && <h3 style="margin:24px 0 4px;font-size:1.15rem">{chapter.name}</h3>}
+          {chapter.name && <h3>{chapter.name}</h3>}
           {chapter.items.map((r) => (
-            <div style="padding:16px 0;border-top:1px solid var(--color-border)">
-              <h4 style="margin:0 0 6px;font-size:1.05rem">{r.data.article_number ? `${r.data.article_number} ${r.data.title}` : r.data.title}</h4>
-              {r.data.summary && <p style="margin:0">{r.data.summary}</p>}
-              {r.data.source_page && <p class="text-muted" style="margin:8px 0 0;font-size:1rem">來源頁：{r.data.source_page}</p>}
+            <div class="art">
+              <h4>{r.data.article_number ? `${r.data.article_number} ${r.data.title}` : r.data.title}</h4>
+              {r.data.summary && <p>{r.data.summary}</p>}
+              {r.data.source_page && <p class="note">來源頁：{r.data.source_page}</p>}
             </div>
           ))}
         </div>
       ))}
+      </div>
     </section>
   ) : (
-    <p class="text-muted">尚未收錄結構化條文，請參閱原始官方文件。</p>
+    <p class="note">尚未收錄結構化條文，請參閱原始官方文件。</p>
   )}
-  <section class="panel">
+  <section class="sec">
     <SourceBlock sources={d.sources} verification={d.verification} title={d.name} />
   </section>
 </BaseLayout>
+<style>
+  .spec th { width: 8rem; color: var(--color-text-muted); }
+  .spec tr:first-child :is(th, td) { border-top: 0; padding-top: 0; }
+  h3 { margin: 28px 0 6px !important; color: var(--color-brand); }
+  div:first-child > h3 { margin-top: 0 !important; }
+  .art { padding: 16px 0; border-top: 1px solid var(--color-border); }
+  .art h4 { margin: 0 0 6px; font-size: var(--text-body); font-weight: 800; }
+  .art p { margin: 0; }
+  .art .note { margin-top: 6px; }
+</style>

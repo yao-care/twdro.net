@@ -1,0 +1,7 @@
+---
+// 標題文字：詞組之間放 <wbr>，搭配 word-break: keep-all，只在詞與詞之間換行（見 lib/phrases）。
+import { phrases } from '../lib/phrases';
+interface Props { text: string; }
+const { text } = Astro.props;
+---
+{phrases(text).map((t) => (/^\d+ \S/.test(t) ? <><span style="white-space:nowrap">{t}</span><wbr /></> : <>{t}<wbr /></>))}

@@ -14,7 +14,6 @@ const events = (await getCollection('events'))
 const eventsJson = JSON.stringify(events);
 const present = new Set(events.map((e) => e.status));
 const statusOptions = EVENT_STATUS.filter((s) => present.has(s)).map((s) => ({ value: s, label: eventStatusLabel(s) }));
-const field = 'display:block;font-size:1.05rem;padding:10px 12px;margin-top:6px;border:1px solid var(--color-border);border-radius:9px;background:var(--color-surface)';
 
 const jsonld = collectionPageJsonLd({
   name: '無人機足球賽事行事曆',
@@ -30,20 +29,20 @@ const jsonld = collectionPageJsonLd({
   heroDesc="依狀態與月份篩選臺灣無人機足球賽事。"
 >
   <script type="application/ld+json" slot="head" set:html={JSON.stringify(jsonld)} />
-  <p style="margin:0 0 20px"><a href={url('/events')} style="font-weight:650">← 回賽事列表</a></p>
-  <SubscribeBox />
-  <div class="panel">
-    <div style="display:flex;gap:20px;flex-wrap:wrap;margin-bottom:8px">
+  <div class="tool">
+    <div class="tool-grid">
       <label>狀態
-        <select id="f-status" style={field}>
+        <select id="f-status" class="field">
           <option value="">全部</option>
           {statusOptions.map((o) => <option value={o.value}>{o.label}</option>)}
         </select>
       </label>
-      <label>月份 <input id="f-month" type="month" style={field} /></label>
+      <label>月份 <input id="f-month" type="month" class="field" /></label>
     </div>
-    <ul id="cal-list" style="list-style:none;padding:0;margin:16px 0 0"></ul>
+    <ul id="cal-list"></ul>
   </div>
+  <p class="back"><a class="go" href={url('/events')}><span>回賽事列表</span></a></p>
+  <SubscribeBox />
   <script type="application/json" id="cal-data" set:html={eventsJson} />
   <script>
     import { eventStatusLabel } from '../../lib/enums';
@@ -57,11 +56,20 @@ const jsonld = collectionPageJsonLd({
       const filtered = events.filter((e) => (!s || e.status === s) && (!m || e.start.startsWith(m)))
         .sort((a, b) => a.start.localeCompare(b.start));
       list.innerHTML = filtered.length ? filtered.map((e) =>
-        `<li style="padding:14px 0;border-top:1px solid var(--color-border);display:flex;gap:10px 16px;flex-wrap:wrap;align-items:baseline"><span class="text-muted" style="font-size:1rem">${e.start || '日期未定'}</span><span style="color:var(--color-brand);font-weight:600;font-size:1rem">${eventStatusLabel(e.status)}</span><a href="${url('/events/' + e.id)}" style="font-weight:650">${e.title}</a><span class="text-muted" style="font-size:1rem">${e.city}</span></li>`
-      ).join('') : '<li class="text-muted" style="padding-top:14px">沒有符合條件的賽事。</li>';
+        `<li><time>${e.start ? e.start.replaceAll('-', '.') : '日期未定'}</time><div><a href="${url('/events/' + e.id)}">${e.title}</a><span>${[e.city, eventStatusLabel(e.status)].filter(Boolean).join('・')}</span></div></li>`
+      ).join('') : '<li class="none">沒有符合條件的賽事。</li>';
     }
     fStatus.addEventListener('change', render);
     fMonth.addEventListener('input', render);
     render();
   </script>
 </BaseLayout>
+<style is:global>
+  #cal-list { list-style: none; margin: 8px 0 0; padding: 0; }
+  #cal-list li { padding: 16px 0; border-top: 1px solid var(--color-border); }
+  #cal-list time { font-family: var(--font-num); font-size: var(--text-lead); font-weight: 700; line-height: 1.3; font-variant-numeric: tabular-nums; }
+  #cal-list a { color: var(--color-text); font-weight: 750; }
+  #cal-list span { display: block; color: var(--color-text-muted); font-size: var(--text-note); }
+  .back { margin: 20px 0 32px !important; }
+  @media (min-width: 768px) { #cal-list li:not(.none) { display: grid; grid-template-columns: 8rem minmax(0, 1fr); gap: 0 28px; } }
+</style>

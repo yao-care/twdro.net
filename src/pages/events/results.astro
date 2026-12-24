@@ -1,5 +1,6 @@
 ---
 import { getCollection } from 'astro:content';
+import Heading from '../../components/Heading.astro';
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import Breadcrumb from '../../components/Breadcrumb.astro';
 import SourceBlock from '../../components/SourceBlock.astro';
@@ -7,8 +8,9 @@ import { url } from '../../lib/url';
 import { isPublicEvent } from '../../lib/enums';
 import { dateRangeText } from '../../lib/schedule';
 import {
-  teamText, teamList, hasTeam, hasAnyPlace, publishedDivisions, hasPublishedResults, awaitsResults,
+  teamText, teamList, publishedDivisions, hasPublishedResults, awaitsResults,
 } from '../../lib/results';
+import ResultBoard from '../../components/ResultBoard.astro';
 import { resultsMailto, resultsUrl } from '../../lib/correction';
 import { collectionPageJsonLd, breadcrumbJsonLd } from '../../lib/jsonld';
 
@@ -67,95 +69,56 @@ const crumbs = breadcrumbJsonLd([
   { name: '比賽成績', url: 'https://twdro.net/events/results/' },
 ]);
 
-const PLACES: [string, (b: any) => any][] = [
-  ['冠軍', (b) => b?.champion_team],
-  ['亞軍', (b) => b?.runner_up_team],
-  ['季軍', (b) => b?.third_place_team],
-  ['殿軍', (b) => b?.fourth_place_team],
-];
 ---
 <BaseLayout
   title="無人機足球比賽成績：臺灣各賽事名次總表 | twdro.net"
   description={metaDescription}
   heroTitle="無人機足球比賽成績"
   heroDesc={`臺灣各賽事的名次一次看完，只列隊伍名稱、每筆標明來源。已公布 ${published.length} 場，尚未公布 ${pending.length} 場。`}
+  photo="hall"
 >
   <script type="application/ld+json" slot="head" set:html={JSON.stringify(jsonld)} />
   <script type="application/ld+json" slot="head" set:html={JSON.stringify(crumbs)} />
   <Breadcrumb items={[{ name: '首頁', href: '/' }, { name: '賽事', href: '/events/' }, { name: '比賽成績', href: '/events/results/' }]} />
 
-  <section class="panel" style="margin-bottom:20px">
-    <h2 style="margin-top:0">這份成績是怎麼來的</h2>
-    <p style="margin:0 0 12px">
+  {published.map((e) => (
+    <section class="sec match">
+      <h2>
+        <a href={url(`/events/${e.id}/`)}><Heading text={e.data.title} /></a>
+      </h2>
+      <div>
+        <p class="note">{[dateText(e), e.data.schedule.city, e.data.organizer].filter(Boolean).join('・')}</p>
+        <ResultBoard results={e.data.results} />
+        {e.data.sources && e.data.sources.length > 0 && (
+          <details class="fold match__src">
+            <summary>資料來源（{e.data.sources.length}）</summary>
+            <SourceBlock sources={e.data.sources} verification={e.data.verification} title={e.data.title} showCorrection={false} />
+          </details>
+        )}
+      </div>
+    </section>
+  ))}
+
+  <section class="sec band">
+    <h2>這份成績是怎麼來的</h2>
+    <p>
       臺灣的無人機足球成績沒有一個集中的公告處：有些由縣市政府教育處公告，有些只出現在地方新聞，
       主辦協會多半不另外發布。本站是一筆一筆查出來抄進資料裡的，每一場都附得起原始公告連結與查核日期。
     </p>
-    <p style="margin:0">
+    <p>
       <strong>只收錄隊伍名稱，不收選手姓名等個人資料。</strong>
       查不到的名次一律留白，不推測、不補齊——下面「尚未公布」那一段就是留白的部分。
     </p>
   </section>
 
-  {published.map((e) => {
-    const r = e.data.results;
-    const divisions = publishedDivisions(r);
-    return (
-      <section class="panel" style="margin-bottom:20px">
-        <h2 style="margin-top:0">
-          <a href={url(`/events/${e.id}/`)}>{e.data.title}</a>
-        </h2>
-        <p class="text-muted" style="margin:0 0 14px">
-          {[dateText(e), e.data.schedule.city, e.data.organizer].filter(Boolean).join('・')}
-        </p>
-
-        {hasAnyPlace(r) && (
-          <ul class="data-list">
-            {PLACES.map(([label, pick]) => hasTeam(pick(r)) && (
-              <li><span class="k">{label}</span><span class="v">{teamText(pick(r))}</span></li>
-            ))}
-            {(r?.merit_teams?.length ?? 0) > 0 && (
-              <li><span class="k">優勝</span><span class="v">{r!.merit_teams!.join('、')}</span></li>
-            )}
-            {(r?.other_places ?? []).map((o: any) => (
-              <li><span class="k">{o.place}</span><span class="v">{teamText(o.team)}</span></li>
-            ))}
-          </ul>
-        )}
-
-        {divisions.map((g) => (
-          <div style="margin-top:14px">
-            <h3 style="margin:0 0 6px;font-size:1.05rem">{g.name}</h3>
-            <ul class="data-list">
-              {PLACES.map(([label, pick]) => hasTeam(pick(g)) && (
-                <li><span class="k">{label}</span><span class="v">{teamText(pick(g))}</span></li>
-              ))}
-              {(g.merit_teams?.length ?? 0) > 0 && (
-                <li><span class="k">優勝</span><span class="v">{g.merit_teams!.join('、')}</span></li>
-              )}
-              {(g.other_places ?? []).map((o: any) => (
-                <li><span class="k">{o.place}</span><span class="v">{teamText(o.team)}</span></li>
-              ))}
-            </ul>
-          </div>
-        ))}
-
-        {e.data.sources && e.data.sources.length > 0 && (
-          <div style="margin-top:16px">
-            <SourceBlock sources={e.data.sources} verification={e.data.verification} title={e.data.title} showCorrection={false} />
-          </div>
-        )}
-      </section>
-    );
-  })}
-
   {pending.length > 0 && (
-    <section class="panel" style="margin-bottom:20px">
-      <h2 style="margin-top:0">已結束，但成績尚未公布</h2>
-      <p style="margin:0 0 14px">
+    <section class="sec">
+      <h2>已結束，但成績尚未公布</h2>
+      <p>
         這幾場比完了，我們查不到公開的名次，所以留白——不放推測的成績。
         看得到名次的是到過現場的隊伍、指導老師與承辦學校。
       </p>
-      <ul class="data-list">
+      <ul class="data-list data-list--stack">
         {pending.map((e) => (
           <li>
             <span class="k"><a href={url(`/events/${e.id}/`)}>{e.data.title}</a></span>
@@ -163,34 +126,34 @@ const PLACES: [string, (b: any) => any][] = [
           </li>
         ))}
       </ul>
-      <p style="margin:16px 0 0">
+      <p class="acts">
         <a class="btn-action" href={resultsMailto({ path: '/events/results/', title: '賽事成績' })}>來信提供成績</a>
-        <span style="display:inline-block;margin-left:12px">
+        <span>
           或<a href={resultsUrl({ path: '/events/results/', title: '賽事成績' })} rel="noopener" target="_blank">在 GitHub 提交 ↗</a>
         </span>
       </p>
     </section>
   )}
 
-  <section class="panel" style="margin-bottom:20px">
-    <h2 style="margin-top:0">看到錯的、或知道我們還沒有的名次</h2>
-    <p style="margin:0 0 14px">
+  <section class="sec">
+    <h2>看到錯的、或知道我們還沒有的名次</h2>
+    <p>
       成績是抄來的，抄錯或漏抄都可能發生——尤其校名，用英文摘要或羅馬拼音回推最容易出錯
       （實例：「景山國小」曾被誤讀成「靜山國小」）。看到不對的地方，或手上有我們還沒收錄的名次，
       直接告訴我們；主辦單位與當事單位的回報優先處理。
     </p>
-    <p style="margin:0">
+    <p class="acts">
       <a class="btn-action" href={resultsMailto({ path: '/events/results/', title: '賽事成績' })}>來信回報或提供成績</a>
-      <span style="display:inline-block;margin-left:12px">
+      <span>
         或<a href={resultsUrl({ path: '/events/results/', title: '賽事成績' })} rel="noopener" target="_blank">在 GitHub 提交 ↗</a>
         ．<a href={url('/about/correction/')}>更正流程</a>
       </span>
     </p>
   </section>
 
-  <section class="panel">
-    <h2 style="margin-top:0">接下來</h2>
-    <ul style="margin:0;padding-left:1.4em">
+  <section class="sec">
+    <h2>接下來</h2>
+    <ul class="dots">
       <li>想查<strong>某一支隊伍或某一所學校</strong>拿過什麼，用 <a href={url('/teams/records/')}>隊伍與學校成績反查</a>——同一份名次，改用隊伍當入口。</li>
       <li>還沒比的賽事、報名截止日與賽程見 <a href={url('/events/')}>賽事總覽</a>，可訂閱 <a href={url('/events/calendar.ics')}>行事曆</a> 或 <a href={url('/rss.xml')}>RSS</a>，成績公布時會出現在同一份訂閱裡。</li>
       <li>各賽事採哪一套規則、名次怎麼決定，見 <a href={url('/rules/')}>規則專區</a> 與 <a href={url('/learn/rules-overview/')}>規則總整理</a>。</li>
@@ -199,3 +162,8 @@ const PLACES: [string, (b: any) => any][] = [
     </ul>
   </section>
 </BaseLayout>
+<style>
+  .match h2 { font-size: var(--text-item); }
+  .match__src { margin-top: 26px; }
+  .match__src > summary { font-size: var(--text-note); }
+</style>

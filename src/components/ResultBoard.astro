@@ -1,0 +1,16 @@
+---
+// 一場賽事的全部名次：總排名與各組別並排。
+import ResultPlaces from './ResultPlaces.astro';
+import { hasAnyPlace, publishedDivisions, type ResultBlock } from '../lib/results';
+interface Props { results?: ResultBlock; }
+const { results: r } = Astro.props;
+const divisions = publishedDivisions(r);
+---
+<div class="board">
+  {hasAnyPlace(r) && <ResultPlaces block={r} />}
+  {divisions.map((g) => (<div>{g.name && <h3>{g.name}</h3>}<ResultPlaces block={g} /></div>))}
+</div>
+<style>
+  .board { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 15rem), 1fr)); gap: 26px 40px; align-items: start; }
+  .board h3 { margin: 0 0 8px; font-size: var(--text-body); }
+</style>

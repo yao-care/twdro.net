@@ -6,7 +6,6 @@ const books = (await getCollection('rulebooks')).map((b) => ({
   id: b.id, name: b.data.name, spec: b.data.competition_spec ?? {},
 }));
 const dataJson = JSON.stringify({ books });
-const field = 'display:block;width:100%;font-size:1.05rem;padding:10px 12px;margin-top:6px;border:1px solid var(--color-border);border-radius:9px;background:var(--color-surface)';
 
 const jsonld = webPageJsonLd({ name: '球機規格合規檢查', url: 'https://twdro.net/equipment/compliance-check/' });
 
@@ -18,22 +17,23 @@ const jsonld = webPageJsonLd({ name: '球機規格合規檢查', url: 'https://t
   heroDesc="選擇賽事規則並填入球機規格，系統做初步比對。"
 >
   <script type="application/ld+json" slot="head" set:html={JSON.stringify(jsonld)} />
-  <form id="cc-form" class="panel" style="display:grid;gap:16px;max-width:40rem;margin:0 0 20px">
+  <form id="cc-form" class="tool cc">
     <label>賽事規則
-      <select id="cc-rule" style={field}>
+      <select id="cc-rule" class="field">
         {books.map((b) => <option value={b.id}>{b.name}</option>)}
       </select>
     </label>
-    <label data-spec="drone_diameter_mm">球機直徑 (mm)<span class="cc-na" hidden> · 此規則不檢查</span> <input id="cc-diameter" type="number" inputmode="numeric" style={field} /></label>
-    <label data-spec="drone_weight_g_max">球機總重 (g)<span class="cc-na" hidden> · 此規則不檢查</span> <input id="cc-weight" type="number" inputmode="numeric" style={field} /></label>
-    <label data-spec="motor_type">馬達類型<span class="cc-na" hidden> · 此規則不檢查</span> <input id="cc-motor" type="text" placeholder="brushless / brushed" style={field} /></label>
-    <label data-spec="battery_cells">電池<span class="cc-na" hidden> · 此規則不檢查</span> <input id="cc-battery" type="text" placeholder="例如 3S" style={field} /></label>
-    <button type="submit" class="btn-action" style="margin-top:4px">檢查合規 →</button>
+    <label data-spec="drone_diameter_mm">球機直徑 (mm)<span class="cc-na" hidden> · 此規則不檢查</span> <input id="cc-diameter" type="number" inputmode="numeric" class="field" /></label>
+    <label data-spec="drone_weight_g_max">球機總重 (g)<span class="cc-na" hidden> · 此規則不檢查</span> <input id="cc-weight" type="number" inputmode="numeric" class="field" /></label>
+    <label data-spec="motor_type">馬達類型<span class="cc-na" hidden> · 此規則不檢查</span> <input id="cc-motor" type="text" placeholder="brushless / brushed" class="field" /></label>
+    <label data-spec="battery_cells">電池<span class="cc-na" hidden> · 此規則不檢查</span> <input id="cc-battery" type="text" placeholder="例如 3S" class="field" /></label>
+    <button type="submit" class="btn-action">檢查合規</button>
   </form>
-  <div id="cc-result"></div>
+  <div id="cc-result" class="tool-out" aria-live="polite"></div>
   <p class="tool-note">此工具僅提供初步比對，最終資格以主辦單位與現場檢錄結果為準。</p>
   <style>
-    .cc-na { color: var(--color-text-muted); font-size: 0.9rem; font-weight: 600; }
+    .cc-na { color: var(--color-text-muted); font-weight: 600; }
+    @media (min-width: 768px) { .cc { grid-template-columns: 1fr 1fr; } .cc > label:first-child, .cc > button { grid-column: 1 / -1; } }
     label[data-not-checked] input { opacity: 0.55; }
   </style>
   <script type="application/json" id="cc-data" set:html={dataJson} />
@@ -46,8 +46,8 @@ const jsonld = webPageJsonLd({ name: '球機規格合規檢查', url: 'https://t
     const num = (id: string) => { const v = (document.getElementById(id) as HTMLInputElement).value; return v === '' ? undefined : Number(v); };
     const str = (id: string) => { const v = (document.getElementById(id) as HTMLInputElement).value.trim(); return v === '' ? undefined : v; };
     const LABEL: Record<string, string> = { compliant: '初步符合', partial: '部分欄位待確認', non_compliant: '不符合', unknown: '無法判定' };
-    const OVERALL_COLOR: Record<string, string> = { compliant: 'var(--color-success)', partial: 'var(--color-warning)', non_compliant: 'var(--color-danger)', unknown: 'var(--color-text-muted)' };
-    const COLOR: Record<string, string> = { pass: 'var(--color-success)', fail: 'var(--color-danger)', unknown: 'var(--color-text-muted)', not_applicable: 'var(--color-text-muted)' };
+    const OVERALL_COLOR: Record<string, string> = { compliant: 'var(--color-success)', partial: 'oklch(48% 0.11 70)', non_compliant: 'oklch(48% 0.18 27)', unknown: 'var(--color-text-muted)' };
+    const COLOR: Record<string, string> = { pass: 'var(--color-success)', fail: 'oklch(48% 0.18 27)', unknown: 'var(--color-text-muted)', not_applicable: 'var(--color-text-muted)' };
     const STATUS_TEXT: Record<string, string> = { pass: '符合', fail: '不符', unknown: '待確認', not_applicable: '此規則不檢查' };
     const ruleSelect = document.getElementById('cc-rule') as HTMLSelectElement;
     // 依所選規則，標示／淡化該規則未定義的輸入欄位
@@ -70,10 +70,9 @@ const jsonld = webPageJsonLd({ name: '球機規格合規檢查', url: 'https://t
       const spec = book?.spec ?? {};
       const r = checkCompliance({ diameter_mm: num('cc-diameter'), weight_g: num('cc-weight'), motor_type: str('cc-motor'), battery_cells: str('cc-battery') }, spec);
       track('compliance_check_submit', { rule_id: ruleId, result: r.overall, comparable_fields: r.comparableCount });
-      const td = 'style="padding:.6rem .7rem;border-bottom:1px solid var(--color-border)"';
-      const rows = r.fields.map((f) => `<tr><th style="text-align:left;padding:.6rem .7rem;border-bottom:1px solid var(--color-border);color:var(--color-text-muted);font-weight:600">${f.label}</th><td ${td}>${f.input === '' ? '—' : f.input}</td><td ${td}>${f.status === 'not_applicable' ? '規則未定義' : `規格 ${f.limit === '' ? '—' : f.limit}`}</td><td style="padding:.6rem .7rem;border-bottom:1px solid var(--color-border);color:${COLOR[f.status]};font-weight:700">${STATUS_TEXT[f.status]}</td></tr>`).join('');
-      const note = `<p style="margin:12px 0 0;color:var(--color-text-muted);font-size:0.95rem">本規則僅提供 ${r.comparableCount} 項可比對欄位，其餘項目此規則未定義、不列入判定；結論僅供初步參考。</p>`;
-      result.innerHTML = `<div class="panel"><p style="font-size:1.4rem;font-weight:800;margin:0 0 12px;color:${OVERALL_COLOR[r.overall]}">${LABEL[r.overall]}</p><table class="data-table"><tbody>${rows}</tbody></table>${note}</div>`;
+      const rows = r.fields.map((f) => `<tr><th scope="row">${f.label}</th><td data-label="輸入">${f.input === '' ? '—' : f.input}</td><td data-label="規則">${f.status === 'not_applicable' ? '規則未定義' : `規格 ${f.limit === '' ? '—' : f.limit}`}</td><td data-label="結果" style="color:${COLOR[f.status]};font-weight:750">${STATUS_TEXT[f.status]}</td></tr>`).join('');
+      const note = `<p class="note">本規則僅提供 ${r.comparableCount} 項可比對欄位，其餘項目此規則未定義、不列入判定；結論僅供初步參考。</p>`;
+      result.innerHTML = `<p class="big-out" style="color:${OVERALL_COLOR[r.overall]}">${LABEL[r.overall]}</p><table class="rows"><tbody>${rows}</tbody></table>${note}`;
     });
   </script>
 </BaseLayout>

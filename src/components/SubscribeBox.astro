@@ -10,17 +10,17 @@ const ICS = url('/events/calendar.ics');
 // 兩個都給，是因為 Google 日曆走的是 https 網址貼進「從網址新增」。
 const WEBCAL = 'webcal://twdro.net/events/calendar.ics';
 ---
-<section class="panel" style="margin-bottom:20px">
-  <h2 style="margin:0 0 10px">訂閱賽事更新</h2>
-  <p style="margin:0 0 14px">
+<section class="sec">
+  <h2>訂閱賽事更新</h2>
+  <p>
     報名截止日與成績公布不會通知你——除非你訂閱。賽事行事曆含每場賽期與
     <strong>報名截止日</strong>兩種項目，主辦單位改期或成績上站後，訂閱的日曆會自己更新。
   </p>
-  <p style="display:flex;gap:12px;flex-wrap:wrap;margin:0 0 14px">
+  <p class="acts">
     <a class="btn-action" href={WEBCAL} data-ga-event="calendar_subscribe" data-ga-calendar-format="webcal">訂閱賽事行事曆</a>
-    <a class="btn-action" href={ICS} style="background:transparent;color:var(--color-brand);border:1px solid var(--color-border)" data-ga-event="calendar_download" data-ga-calendar-format="ics">下載 .ics 檔</a>
+    <a class="go" href={ICS} data-ga-event="calendar_download" data-ga-calendar-format="ics"><span>下載 .ics 檔</span></a>
   </p>
-  <p class="text-muted" style="margin:0;font-size:1rem">
+  <p class="note">
     Google 日曆：左側「其他日曆 → 從網址新增」，貼上
     <code>https://twdro.net/events/calendar.ics</code>。
     要追公告與新賽事可訂閱 <a href={url('/rss.xml')} data-ga-event="rss_subscribe">RSS</a>。

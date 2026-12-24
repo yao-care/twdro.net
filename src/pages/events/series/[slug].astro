@@ -6,7 +6,7 @@ import EventCard from '../../../components/EventCard.astro';
 import { url } from '../../../lib/url';
 import { isPublicEvent } from '../../../lib/enums';
 import { aggHref } from '../../../lib/aggregate.mjs';
-import { hasPublishedResults, awaitsResults } from '../../../lib/results';
+import { championLines, hasPublishedResults, awaitsResults } from '../../../lib/results';
 import { citySlug } from '../../../lib/geo.mjs';
 import { collectionPageJsonLd, breadcrumbJsonLd } from '../../../lib/jsonld';
 
@@ -74,14 +74,14 @@ const crumbs = breadcrumbJsonLd([
   <Breadcrumb items={[{ name: '首頁', href: '/' }, { name: '賽事', href: '/events/' }, { name: series, href: aggHref('/events/series/', series) }]} />
 
   {guides.length > 0 && (
-    <section class="panel" style="margin-bottom:20px">
-      <h2 style="margin-top:0">先讀這個系列的介紹</h2>
+    <section class="sec">
+      <h2>先讀這個系列的介紹</h2>
       <ul class="data-list">
         {guides.map((a) => (
           <li>
             <span class="v">
               <a href={url(`/learn/${a.id}/`)}>{a.data.title}</a>
-              {a.data.description && <span style="display:block;color:var(--color-text-muted);margin-top:2px">{a.data.description}</span>}
+              {a.data.description && <span class="sub">{a.data.description}</span>}
             </span>
           </li>
         ))}
@@ -90,8 +90,8 @@ const crumbs = breadcrumbJsonLd([
   )}
 
   {books.length > 0 && (
-    <section class="panel" style="margin-bottom:20px">
-      <h2 style="margin-top:0">這個系列用哪一套規則</h2>
+    <section class="sec">
+      <h2>這個系列用哪一套規則</h2>
       <ul class="data-list">
         {books.map((b) => (
           <li>
@@ -99,7 +99,7 @@ const crumbs = breadcrumbJsonLd([
             <span class="v">
               <a href={url(`/rules/${b.id}/`)}>{b.data.name}</a>
               {b.data.competition_spec?.drone_weight_g_max != null && (
-                <span style="display:block;color:var(--color-text-muted);font-size:.95rem;margin-top:2px">
+                <span class="sub">
                   球機重量上限 {b.data.competition_spec.drone_weight_g_max} 公克
                   {b.data.competition_spec.drone_diameter_mm != null && `・直徑 ${b.data.competition_spec.drone_diameter_mm} mm`}
                 </span>
@@ -108,30 +108,30 @@ const crumbs = breadcrumbJsonLd([
           </li>
         ))}
       </ul>
-      <p class="text-muted" style="margin:12px 0 0">
+      <p class="note">
         跨系列的規格差異見<a href={url('/rules/compare/')}>規則比較器</a>——
         <strong>一台球機打不了全部賽事</strong>。
       </p>
     </section>
   )}
 
-  <section style="margin-bottom:32px">
-    <h2 style="margin:0 0 16px">全部場次（{events.length}）</h2>
-    <div style="display:grid;gap:18px">
+  <section class="sec">
+    <h2>全部場次（{events.length}）</h2>
+    <div>
       {events.map((e) => (
         <EventCard
           id={e.id} title={e.data.title} status={e.data.status}
           eventStart={e.data.schedule.event_start} eventEnd={e.data.schedule.event_end}
           city={e.data.schedule.city} venue={e.data.schedule.venue_name}
-          registrationEnd={e.data.schedule.registration_end} registrationUrl={e.data.registration_url}
+          registrationEnd={e.data.schedule.registration_end} registrationUrl={e.data.registration_url} winners={championLines(e.data.results)}
         />
       ))}
     </div>
   </section>
 
   {withResults.length > 0 && (
-    <section class="panel" style="margin-bottom:20px">
-      <h2 style="margin-top:0">已公布成績的場次（{withResults.length}）</h2>
+    <section class="sec">
+      <h2>已公布成績的場次（{withResults.length}）</h2>
       <ul class="data-list">
         {withResults.map((e) => (
           <li>
@@ -140,7 +140,7 @@ const crumbs = breadcrumbJsonLd([
           </li>
         ))}
       </ul>
-      <p class="text-muted" style="margin:12px 0 0">
+      <p class="note">
         全部名次見<a href={url('/events/results/')}>比賽成績總表</a>；用隊伍或學校當入口見
         <a href={url('/teams/records/')}>成績反查</a>。
       </p>
@@ -148,25 +148,25 @@ const crumbs = breadcrumbJsonLd([
   )}
 
   {cities.length > 0 && (
-    <section class="panel" style="margin-bottom:20px">
-      <h2 style="margin-top:0">辦過的縣市</h2>
-      <p style="margin:0;line-height:2">
+    <section class="sec">
+      <h2>辦過的縣市</h2>
+      <p class="chips">
         {cities.map((c) => citySlug(c) && (
-          <><a href={url(`/events/city/${citySlug(c)}/`)} style="display:inline-block;padding:.2rem .7rem;margin:0 .4rem .2rem 0;border:1px solid var(--color-border);border-radius:999px">{c}</a></>
+          <><a href={url(`/events/city/${citySlug(c)}/`)} class="chip">{c}</a></>
         ))}
       </p>
     </section>
   )}
 
-  <section class="panel">
-    <h2 style="margin-top:0">漏了這個系列的場次？</h2>
-    <p style="margin:0 0 14px">
+  <section class="sec">
+    <h2>漏了這個系列的場次？</h2>
+    <p>
       本站只收錄查得到公開資料的場次{pending.length > 0 && `，另有 ${pending.length} 場已經打完但成績還查不到`}。
       知道我們沒有的場次或名次，直接告訴我們，會標明來源與查核日期後補上。
     </p>
-    <p style="margin:0">
-      <a class="btn-action" href={url('/about/correction/')}>提供賽事或成績 →</a>
-      <a class="btn-outline" href={url('/events/')} style="margin-left:10px">看全部賽事</a>
+    <p>
+      <a class="btn-action" href={url('/about/correction/')}>提供賽事或成績</a>
+      <a class="go" href={url('/events/')}><span>看全部賽事</span></a>
     </p>
   </section>
 </BaseLayout>

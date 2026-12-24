@@ -71,3 +71,12 @@ export function hasPublishedResults(r?: ResultBlock): boolean {
 export function awaitsResults(status: string, r?: ResultBlock): boolean {
   return !hasPublishedResults(r) && (FINISHED_STATUSES as readonly string[]).includes(status);
 }
+
+/** 清單用的冠軍摘要：組別與隊名，最多 max 組，其餘只報組數。只到隊名。 */
+export interface Winner { label: string; team: string }
+export function championLines(r?: ResultBlock, max = 3): Winner[] {
+  const lines = publishedDivisions(r).filter((d) => hasTeam(d.champion_team))
+    .map((d) => ({ label: `${d.name ?? ''}冠軍`, team: teamText(d.champion_team) }));
+  if (hasTeam(r?.champion_team)) lines.unshift({ label: '冠軍', team: teamText(r!.champion_team) });
+  return lines.length > max ? [...lines.slice(0, max), { label: `另有 ${lines.length - max} 組`, team: '' }] : lines;
+}

@@ -15,9 +15,7 @@ const jsonld = webPageJsonLd({ name: '站內搜尋', url: 'https://twdro.net/sea
 >
   <script type="application/ld+json" slot="head" set:html={JSON.stringify(jsonld)} />
   <link href={url('/pagefind/pagefind-ui.css')} rel="stylesheet" slot="head" />
-  <div class="panel">
-    <div id="search"></div>
-  </div>
+  <div id="search"></div>
   <script type="application/json" id="pf-cfg" set:html={JSON.stringify({ bundlePath })} />
   <script>
     import { track } from '../lib/analytics';
@@ -65,7 +63,7 @@ const jsonld = webPageJsonLd({ name: '站內搜尋', url: 'https://twdro.net/sea
     s.src = bundlePath + 'pagefind-ui.js';
     s.onload = () => {
       // @ts-ignore - PagefindUI 由外部腳本掛到全域
-      new (window as any).PagefindUI({ element: '#search', bundlePath, showSubResults: true, translations: { placeholder: '搜尋賽事、規則、隊伍、器材…' } });
+      new (window as any).PagefindUI({ element: '#search', bundlePath, showSubResults: true, translations: { placeholder: '搜尋賽事、規則、隊伍、器材…', clear_search: '清除', load_more: '載入更多', search_label: '搜尋本站', zero_results: '找不到「[SEARCH_TERM]」', many_results: '「[SEARCH_TERM]」找到 [COUNT] 筆', one_result: '「[SEARCH_TERM]」找到 [COUNT] 筆', alt_search: '找不到「[SEARCH_TERM]」，改列「[DIFFERENT_TERM]」的結果', search_suggestion: '找不到「[SEARCH_TERM]」，可以試試：', searching: '搜尋「[SEARCH_TERM]」中…' } });
       const root = document.getElementById('search')!;
       bindSearchTracking();
       bindEmptyTracking(root);
@@ -74,3 +72,9 @@ const jsonld = webPageJsonLd({ name: '站內搜尋', url: 'https://twdro.net/sea
     document.head.appendChild(s);
   </script>
 </BaseLayout>
+<style is:global>
+  #search { --pagefind-ui-scale: 1.2; --pagefind-ui-primary: var(--color-brand); --pagefind-ui-text: var(--color-text); --pagefind-ui-background: var(--color-surface); --pagefind-ui-border: var(--color-text); --pagefind-ui-tag: var(--color-surface-muted); --pagefind-ui-border-width: 2px; --pagefind-ui-border-radius: 0; --pagefind-ui-font: inherit; min-height: 40vh; padding-top: 12px; }
+  #search .pagefind-ui__search-clear { font-size: var(--text-note); }
+  #search mark { background: var(--color-action); color: var(--color-action-ink); }
+  #search .pagefind-ui__result-excerpt, #search .pagefind-ui__message { font-size: var(--text-note); }
+</style>

@@ -3,6 +3,7 @@ import { getCollection } from 'astro:content';
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import { placeJsonLd } from '../../lib/jsonld';
 import Breadcrumb from '../../components/Breadcrumb.astro';
+import { championLines } from '../../lib/results';
 import EventCard from '../../components/EventCard.astro';
 import { verificationLabel, isPublicEvent } from '../../lib/enums';
 import { url } from '../../lib/url';
@@ -45,7 +46,7 @@ const metaDescription =
 <BaseLayout title={`${d.name} | twdro.net`} description={metaDescription} heroTitle={d.name} heroDesc={d.venue_type}>
   <script type="application/ld+json" slot="head" set:html={JSON.stringify(jsonld)} />
   <Breadcrumb items={[{ name: '首頁', href: '/' }, { name: '場地', href: '/venues/' }, { name: d.name, href: `/venues/${venue.id}/` }]} />
-  <section class="panel">
+  <section class="sec">
     <ul class="data-list">
       <li><span class="k">類型</span><span class="v">{d.venue_type}</span></li>
       {(d.city || d.district) && <li><span class="k">所在地</span><span class="v">{[d.city, d.district].filter(Boolean).join(' ')}</span></li>}
@@ -57,19 +58,19 @@ const metaDescription =
   </section>
 
   {hereEvents.length > 0 && (
-    <section style="margin-top:32px">
-      <h2 style="margin:0 0 12px">在這裡辦過的賽事（{hereEvents.length}）</h2>
-      <p style="margin:0 0 16px">
+    <section class="sec">
+      <h2>在這裡辦過的賽事（{hereEvents.length}）</h2>
+      <p>
         本站收錄 {hereEvents.length} 場在{d.name}舉行的賽事{hereSeries.length > 0 && `，屬於${hereSeries.join('、')}`}。
         日期、報名與成績以各場賽事頁為準。
       </p>
-      <div style="display:grid;gap:18px">
+      <div>
         {hereEvents.map((e) => (
           <EventCard
             id={e.id} title={e.data.title} status={e.data.status}
             eventStart={e.data.schedule.event_start} eventEnd={e.data.schedule.event_end}
             city={e.data.schedule.city} venue={e.data.schedule.venue_name}
-            registrationEnd={e.data.schedule.registration_end} registrationUrl={e.data.registration_url}
+            registrationEnd={e.data.schedule.registration_end} registrationUrl={e.data.registration_url} winners={championLines(e.data.results)}
           />
         ))}
       </div>
@@ -77,8 +78,8 @@ const metaDescription =
   )}
 
   {hereBooks.length > 0 && (
-    <section class="panel" style="margin-top:32px">
-      <h2 style="margin-top:0">這裡的比賽用哪一套規則</h2>
+    <section class="sec">
+      <h2>這裡的比賽用哪一套規則</h2>
       <ul class="data-list">
         {hereBooks.map((b) => (
           <li>
@@ -86,7 +87,7 @@ const metaDescription =
             <span class="v">
               <a href={url(`/rules/${b.id}/`)}>{b.data.name}</a>
               {b.data.competition_spec?.drone_weight_g_max != null && (
-                <span style="display:block;color:var(--color-text-muted);margin-top:2px">
+                <span class="sub">
                   球機重量上限 {b.data.competition_spec.drone_weight_g_max} 公克
                   {b.data.competition_spec.drone_diameter_mm != null && `・直徑 ${b.data.competition_spec.drone_diameter_mm} mm`}
                 </span>
@@ -95,29 +96,29 @@ const metaDescription =
           </li>
         ))}
       </ul>
-      <p class="text-muted" style="margin:12px 0 0">
+      <p class="note">
         各套規則的場地、人數與球機差異見<a href={url('/rules/compare/')}>規則比較器</a>。
       </p>
     </section>
   )}
 
   {sameCity.length > 0 && (
-    <section class="panel" style="margin-top:32px">
-      <h2 style="margin-top:0">{d.city}的其他賽事</h2>
+    <section class="sec">
+      <h2>{d.city}的其他賽事</h2>
       <ul class="data-list">
         {sameCity.map((e) => (
           <li>
             <span class="k">{e.data.schedule.event_start ?? '日期未定'}</span>
             <span class="v">
               <a href={url(`/events/${e.id}/`)}>{e.data.title}</a>
-              {e.data.schedule.venue_name && <span style="display:block;color:var(--color-text-muted);margin-top:2px">{e.data.schedule.venue_name}</span>}
+              {e.data.schedule.venue_name && <span class="sub">{e.data.schedule.venue_name}</span>}
             </span>
           </li>
         ))}
       </ul>
-      {cityHref && <p style="margin:12px 0 0"><a href={cityHref}>{d.city}全部賽事 →</a></p>}
+      {cityHref && <p><a href={cityHref}>{d.city}全部賽事 →</a></p>}
     </section>
   )}
 
-  <p style="margin-top:32px"><a href={url('/venues/')}>看全部場地與地圖 →</a></p>
+  <p><a href={url('/venues/')}>看全部場地與地圖 →</a></p>
 </BaseLayout>

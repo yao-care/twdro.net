@@ -57,6 +57,46 @@ export const PHOTOS = {
     caption: '義大利波隆那的無人機足球場', credit: 'A7N8X（CC0）',
     source: 'https://commons.wikimedia.org/wiki/File:Drone_soccer_in_azione_sul_campo.jpg',
   },
+  checkIn: {
+    file: 'team-check-in', widths: [1080, 640], w: 1080, h: 640,
+    alt: '參賽隊伍在大廳的報到桌前排隊，工作人員核對名單，旁邊立著主辦協會的旗幟',
+    caption: '2025 年天穹盃中區賽，隊伍報到檢錄', credit: TAICHUNG, source: SKYCUP_2025,
+  },
+  hall: {
+    file: 'wuqi-2026-hall', widths: [1400, 700], w: 1400, h: 664,
+    alt: '活動中心裡坐滿參賽隊伍、裁判與觀眾，後方架著兩座充氣網籠比賽場',
+    caption: '2026 年梧棲區長盃，參賽隊伍與裁判', credit: TAICHUNG, source: WUQI_2026,
+  },
+  rings: {
+    file: 'rings-both-ends', widths: [1400, 700], w: 1400, h: 590,
+    alt: '網籠兩端各懸著一個球門環，左邊亮藍光、右邊亮粉紅光，三台紅色球機在中間飛行',
+    caption: '2025 年梧棲區長盃，兩隊的球門環', credit: TAICHUNG, source: WUQI_2025,
+  },
+  timer: {
+    file: 'judges-timer', widths: [1400, 700], w: 1400, h: 655,
+    alt: '裁判與記錄人員坐在網籠外抬頭看球，桌邊的計時器顯示 02:00',
+    caption: '2025 年梧棲區長盃，裁判席與計時器', credit: TAICHUNG, source: WUQI_2025,
+  },
+  national: {
+    file: 'national-team-demo', widths: [1400, 700], w: 1400, h: 950,
+    alt: '穿白色外套的選手在舞台上操控遙控器，五台球機吊著旗幟飛在上方',
+    caption: '2025 年梧棲區長盃開幕，FAI 上海世界無人機足球錦標賽中華隊到場', credit: TAICHUNG, source: WUQI_2025,
+  },
+  pitch: {
+    file: 'pitch-side', widths: [1400, 700], w: 1400, h: 1304,
+    alt: '充氣框架圍成的網籠比賽場，綠色場地上停著兩台球機，遠端懸著白色球門環',
+    caption: '2025 年梧棲區長盃，球機停在己方半場準備起飛', credit: TAICHUNG, source: WUQI_2025,
+  },
+  threeDrones: {
+    file: 'three-drones', widths: [1400, 700], w: 1400, h: 784,
+    alt: '藍、紅、白三台球機在網籠裡飛行，球形護殼裡看得到機身與燈光',
+    caption: '2025 年梧棲區長盃，飛行中的球機', credit: TAICHUNG, source: WUQI_2025,
+  },
+  gym: {
+    file: 'venue-hall', widths: [1400, 700], w: 1400, h: 543,
+    alt: '挑高的學校活動中心，後方架著綠色與紅色兩座充氣網籠',
+    caption: '2025 年梧棲區長盃，永寧國小活動中心', credit: TAICHUNG, source: WUQI_2025,
+  },
 } satisfies Record<string, Photo>;
 
 export type PhotoId = keyof typeof PHOTOS;

@@ -166,6 +166,16 @@ node scripts/check-content-budget.mjs # 內容預算守門
 - 守門：`tests/noindex.test.ts`（meta 改回 `robots` 會紅）、`scripts/check-sitemap-noindex.mjs`（主 sitemap 不得有任何 noindex 頁；Bing 版只擋 `robots` noindex）。
 - 查線上：`curl -s https://twdro.net/venues/<slug>/ | grep -o '<meta name="[a-z]*" content="noindex[^"]*"'`
 
+### 「下一場」過了比賽日會自己換到「剛打完」（2026-12-24）
+
+首頁與 `/events/` 的分界在 `src/lib/timeline.ts`：建置時算一次，讀者的瀏覽器再用臺灣日期算一次，
+所以比賽隔天不必重新部署也會換。**只換排在哪一區，不改 `status`、不補名次**——成績仍要人工查證後改 YAML。
+改模板時 `data-next`／`data-done`／`data-group` 這些屬性是那段 script 的掛點，守門在 `tests/timeline.test.ts`。
+
+### 照片只從 `src/lib/photos.ts` 引用
+
+收錄條件寫在該檔檔頭。**選手球衣背面常印姓名**，放之前要放大看過，看得到就裁掉（鐵則 2 也適用照片）。
+
 ### `scripts/index-watch.mjs` — 收錄狀態監測
 
 掃全站收錄狀態 → 落盤累積歷史 → 對卡住超過門檻天數的發 Slack 告警。門檻與旗艦頁等常數見該檔頂部

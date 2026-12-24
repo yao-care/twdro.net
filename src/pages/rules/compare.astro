@@ -46,18 +46,20 @@ const jsonld = collectionPageJsonLd({
   description="並排比較 FAI、FIDA、教育部與天穹盃四套無人機足球規則：球機規格、賽制，以及裁判編制與判決權限——同一個動作在不同規則下的判法並不一樣。條文逐條標明出處。"
   heroTitle="規則比較器"
   heroDesc="勾選要比較的規則版本，並往下看四套規則的裁判編制與判決條文。不同體系規則各自獨立，請勿視為可互換。"
+  photo="timer"
 >
   <script type="application/ld+json" slot="head" set:html={JSON.stringify(jsonld)} />
-  <fieldset id="book-picker" class="panel" style="border:1px solid var(--color-border);margin:0 0 20px">
+  <fieldset id="book-picker">
+    <legend>要比較的規則</legend>
     {books.map((b) => (
-      <label style="display:inline-block;margin:.3rem 1.5rem .3rem 0">
+      <label>
         <input type="checkbox" value={b.id} checked /> {b.name}
       </label>
     ))}
   </fieldset>
-  <div class="panel" style="overflow-x:auto"><div id="compare-result"></div></div>
+  <div class="table-scroll"><div id="compare-result"></div></div>
 
-  <section class="panel" style="margin-top:20px">
+  <section class="sec">
     <h2>台灣選手要注意：國內兩套規格不通用</h2>
     <p>
       台灣目前並存兩套規格，差別最大的是<strong>球機本身</strong>。
@@ -72,19 +74,19 @@ const jsonld = collectionPageJsonLd({
       要跨賽事參加的隊伍，等於要準備兩套機隊、練兩種手感。兩種馬達的實際差異見
       <a href="/learn/motor-brushed-vs-brushless/">有刷與無刷馬達怎麼選</a>。
     </p>
-    <p style="color:var(--color-text-muted);font-size:.92rem;margin-bottom:0">
+    <p class="note">
       注意「馬達類型」這一列的寫法：只有天穹盃是<em>限定</em>有刷，FAI 與教育部規則<em>沒有限定</em>有刷或無刷，
       只規定限電動馬達、最多 4 顆。也就是說全國賽並不禁止有刷機，只是 300 公克、4S 的規格下多數隊伍會選無刷。
       各欄位以官方規則書原文為準，本站不代為解釋規則。
     </p>
   </section>
-  <section class="panel" style="margin-top:20px" id="judging">
+  <section class="sec" id="judging">
     <h2>裁判怎麼配置、誰說了算</h2>
     <p>
       四套規則差最多的地方不只在球機。<strong>同一個動作在不同規則下的判法與判它的人都不一樣</strong>，
       而這件事在賽前檢錄與抗議時才會被發現。以下是本站收錄的判決類條文，逐條連回原文與出處。
     </p>
-    <ul style="margin:0 0 18px;padding-left:1.4em">
+    <ul class="dots">
       <li><strong>FIDA Class 40</strong>：<strong>主裁判加兩位助理裁判</strong>。局末由主裁判指示助理裁判核對犯規次數，
         雙方犯規先互相抵銷、只罰淨值較多的一方；罰球在每局結束後才執行。比賽中前鋒退出時，引導手的接任是否成立也由主裁判認定並宣告。</li>
       <li><strong>FAI F9A-B</strong>（教育部全國賽採用同一套規格）：<strong>所有處罰由主審裁定</strong>，且不跨場次累計；
@@ -92,10 +94,10 @@ const jsonld = collectionPageJsonLd({
       <li><strong>天穹盃</strong>：<strong>主審與裁判</strong>依大會判決守則裁量，兩者判決不一致時<strong>以主審為準</strong>。</li>
     </ul>
     {withJudging.map((b) => (
-      <div style="margin-top:18px">
-        <h3 style="margin:0 0 8px;font-size:1.08rem">
+      <div>
+        <h3>
           <a href={url(`/rules/${b.id}/`)}>{b.name}</a>
-          <span class="text-muted" style="font-weight:500;font-size:.92rem">　{b.system}</span>
+          <span class="sub">{b.system}</span>
         </h3>
         <ul class="data-list">
           {b.articles.map((r) => (
@@ -103,7 +105,7 @@ const jsonld = collectionPageJsonLd({
               <span class="k">{r.data.article_number ?? '—'}</span>
               <span class="v">
                 <a href={url(`/rules/${b.id}/`)}>{r.data.title}</a>
-                {r.data.summary && <span style="display:block;color:var(--color-text-muted);font-size:.95rem;margin-top:4px">{r.data.summary}</span>}
+                {r.data.summary && <span class="sub">{r.data.summary}</span>}
               </span>
             </li>
           ))}
@@ -111,14 +113,14 @@ const jsonld = collectionPageJsonLd({
       </div>
     ))}
     {withoutJudging.length > 0 && (
-      <p class="text-muted" style="margin-top:18px;margin-bottom:0">
+      <p class="note">
         {withoutJudging.map((b) => b.name).join('、')}
         ：本站尚未收錄其判決類條文——
         <a href={url('/rules/moe-taiwan-2026/')}>教育部全國賽</a>明文採用 FAI F9A-B 規格，判決依該套規則；
         其餘查不到的部分留白，不以推測補齊。看到我們漏收的條文，歡迎<a href={url('/about/correction/')}>回報</a>。
       </p>
     )}
-    <p class="text-muted" style="font-size:.92rem;margin-top:18px;margin-bottom:0">
+    <p class="note">
       想當裁判而不是被判的：教育部無人機教育推廣辦公室辦過 <strong>FAI 無人機足球裁判培訓課程</strong>，
       16 歲以上國人皆可報名、不限教師或在校生。<strong>全臺首批學員已於 2026 年在高科大完訓</strong>，
       將投入 115 年總統盃執法；完訓者有義務擔任該年北中南分區競賽裁判至少 2 場。
@@ -134,13 +136,9 @@ const jsonld = collectionPageJsonLd({
     const picker = document.getElementById('book-picker')!;
     const result = document.getElementById('compare-result')!;
 
-    const thStyle = 'text-align:left;padding:.6rem .7rem;border-bottom:2px solid var(--color-border)';
-    const tdStyle = 'padding:.6rem .7rem;border-bottom:1px solid var(--color-border)';
-    const kdStyle = 'text-align:left;padding:.6rem .7rem;border-bottom:1px solid var(--color-border);color:var(--color-text-muted);font-weight:600';
-
-    function el(tag: string, style: string, text?: string) {
+    function el(tag: string, cls = '', text?: string) {
       const node = document.createElement(tag);
-      node.setAttribute('style', style);
+      if (cls) node.className = cls;
       if (text !== undefined) node.textContent = text; // 安全：不用 innerHTML 插入 spec 值
       return node;
     }
@@ -150,27 +148,25 @@ const jsonld = collectionPageJsonLd({
       const selected = books.filter((b) => checked.includes(b.id));
       result.replaceChildren();
       if (selected.length === 0) {
-        result.appendChild(el('p', 'color:var(--color-text-muted)', '請至少勾選一個規則版本。'));
-        result.firstElementChild!.className = 'text-muted';
+        result.appendChild(el('p', 'note', '請至少勾選一個規則版本。'));
         return;
       }
       const rows = compareRulebooks(selected);
 
       const table = document.createElement('table');
-      table.className = 'data-table';
-      table.setAttribute('style', 'min-width:100%');
+      table.className = 'cmp';
 
       // 表頭：欄位 + 各規則書（標明體系）
       const thead = document.createElement('thead');
       const hr = document.createElement('tr');
-      hr.appendChild(el('th', thStyle, '欄位'));
+      hr.appendChild(el('th', '', '欄位'));
       for (const b of selected) {
-        const th = el('th', thStyle);
+        const th = el('th');
         const name = document.createElement('div');
         name.textContent = b.name;
         th.appendChild(name);
         if (b.system) {
-          const sys = el('div', 'font-size:.85rem;font-weight:600;color:var(--color-text-muted)', `體系：${b.system}`);
+          const sys = el('div', 'sub', `體系：${b.system}`);
           th.appendChild(sys);
         }
         hr.appendChild(th);
@@ -181,9 +177,9 @@ const jsonld = collectionPageJsonLd({
       const tbody = document.createElement('tbody');
       for (const r of rows) {
         const tr = document.createElement('tr');
-        tr.appendChild(el('th', kdStyle, r.label));
+        tr.appendChild(el('th', '', r.label));
         for (const v of r.values) {
-          tr.appendChild(el('td', tdStyle, v === undefined || v === null || v === '' ? '—' : String(v)));
+          tr.appendChild(el('td', '', v === undefined || v === null || v === '' ? '—' : String(v)));
         }
         tbody.appendChild(tr);
       }
@@ -194,3 +190,17 @@ const jsonld = collectionPageJsonLd({
     render();
   </script>
 </BaseLayout>
+<style is:global>
+  #book-picker { display: flex; flex-wrap: wrap; gap: 4px 28px; margin: 0 0 8px; padding: 0; border: 0; }
+  #book-picker legend { padding: 0; color: var(--color-text-muted); font-size: var(--text-note); font-weight: 700; }
+  #book-picker label { display: inline-flex; align-items: center; gap: 12px; min-height: 48px; font-weight: 700; cursor: pointer; }
+  /* 勾選框就是球門環：勾起來球在環裡 */
+  #book-picker input { appearance: none; flex: none; width: 26px; height: 26px; margin: 0; border: 5px solid var(--color-text-muted); border-radius: 50%; background: var(--color-surface); cursor: pointer; }
+  #book-picker input:checked { border-color: var(--color-brand); background: radial-gradient(circle, var(--color-ball) 0 5px, var(--color-surface) 5.5px); }
+  .cmp { margin-bottom: 40px; min-width: 0 !important; }
+  .cmp thead th { color: var(--color-text) !important; font-size: var(--text-body) !important; vertical-align: bottom !important; }
+  .cmp :is(th, td) { min-width: 6.4rem; }
+  .cmp tbody th { color: var(--color-text-muted); }
+  .cmp :is(tbody, thead) th:first-child { position: sticky; left: 0; min-width: 5.6rem; background: var(--color-background); }
+  #judging { scroll-margin-top: 20px; }
+</style>

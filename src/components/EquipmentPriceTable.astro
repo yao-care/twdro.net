@@ -33,9 +33,9 @@ const rows = items
 const onSale = rows.filter((r) => !r.price.soldOut);
 const discontinued = rows.filter((r) => r.price.soldOut);
 ---
-<h2 class="group-title" id="現售機型">現售機型</h2>
-<div style="overflow-x:auto">
-  <table class="data-table">
+<h3 id="現售機型" class="tbl-title">現售機型</h3>
+<div>
+  <table class="rows">
     <thead>
       <tr><th scope="col">機型</th><th scope="col">品牌</th><th scope="col">馬達</th><th scope="col">參考售價</th></tr>
     </thead>
@@ -43,9 +43,9 @@ const discontinued = rows.filter((r) => r.price.soldOut);
       {onSale.map((r) => (
         <tr>
           <th scope="row"><a href={url(`/equipment/${r.slug}`)}>{r.model}</a></th>
-          <td>{r.brand}</td>
-          <td>{r.motor ?? '—'}</td>
-          <td>{r.price.text ?? '未公告'}</td>
+          <td data-label="品牌">{r.brand}</td>
+          <td data-label="馬達">{r.motor ?? '—'}</td>
+          <td data-label="參考售價"><strong>{r.price.text ?? '未公告'}</strong></td>
         </tr>
       ))}
     </tbody>
@@ -54,10 +54,10 @@ const discontinued = rows.filter((r) => r.price.soldOut);
 
 {showDiscontinued && discontinued.length > 0 && (
   <>
-    <h2 class="group-title" id="已完售機型">已完售機型</h2>
-    <p class="text-muted" style="margin:0 0 12px">廠商頁面已標示完售，保留供查規格與價格帶參考。</p>
-    <div style="overflow-x:auto">
-      <table class="data-table">
+    <h3 id="已完售機型" class="tbl-title">已完售機型</h3>
+    <p class="note">廠商頁面已標示完售，保留供查規格與價格帶參考。</p>
+    <div>
+      <table class="rows">
         <thead>
           <tr><th scope="col">機型</th><th scope="col">品牌</th><th scope="col">馬達</th><th scope="col">原參考售價</th></tr>
         </thead>
@@ -65,9 +65,9 @@ const discontinued = rows.filter((r) => r.price.soldOut);
           {discontinued.map((r) => (
             <tr>
               <th scope="row"><a href={url(`/equipment/${r.slug}`)}>{r.model}</a></th>
-              <td>{r.brand}</td>
-              <td>{r.motor ?? '—'}</td>
-              <td>{r.price.text ?? '—'}</td>
+              <td data-label="品牌">{r.brand}</td>
+              <td data-label="馬達">{r.motor ?? '—'}</td>
+              <td data-label="原售價">{r.price.text ?? '—'}</td>
             </tr>
           ))}
         </tbody>
@@ -76,6 +76,12 @@ const discontinued = rows.filter((r) => r.price.soldOut);
   </>
 )}
 
-<p class="text-muted" style="margin-top:20px">
+<p class="note">
   售價為查核當日的廠商公告價，僅供估算，實際以各廠商官網為準；點進機型可看完整規格與來源連結。
 </p>
+<style>
+  .tbl-title { margin: 0 0 10px; }
+  #已完售機型 { margin-top: 36px; }
+  .rows { margin-bottom: 1em; }
+  @media (min-width: 768px) { .rows th:first-child { width: 40%; } }
+</style>

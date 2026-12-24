@@ -1,6 +1,6 @@
 // 安全規範示意：由內到外的層層防護（同心圈），像防護波紋依序亮起。
 // 各層取自 safety-guidelines.md：球機 fail-safe → 防護框 → 場地圍網 → 檢錄規範。
-import { scaffold, centerText, loop, type Sel } from './_base';
+import { TECH_INK, scaffold, centerText, loop, type Sel } from './_base';
 
 type Layer = { n: number; r: number; color: string; name: string; desc: string };
 
@@ -16,7 +16,7 @@ export default function draw(mount: HTMLElement) {
 
   // 由內到外四層防護（全部取自文章，未捏造）
   const layers: Layer[] = [
-    { n: 1, r: 34, color: 'var(--color-tech)', name: '斷訊即停馬達（fail-safe）', desc: '球機一失去訊號就自動停槳，不會失控亂飛' },
+    { n: 1, r: 34, color: TECH_INK, name: '斷訊即停馬達（fail-safe）', desc: '球機一失去訊號就自動停槳，不會失控亂飛' },
     { n: 2, r: 66, color: 'var(--color-action)', name: '防護框吸收碰撞', desc: '塑膠／複合材料外框、禁金屬，槳最大 3 吋' },
     { n: 3, r: 98, color: 'var(--color-ball)', name: '場地圍網與邊界', desc: '把飛行範圍與觀眾、工作人員隔開' },
     { n: 4, r: 130, color: 'var(--color-success)', name: '賽前檢錄與規範', desc: '逐台檢查安全裝置，不合規不得上場' },

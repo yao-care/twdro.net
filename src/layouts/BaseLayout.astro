@@ -2,6 +2,8 @@
 import '../styles/tokens.css';
 import { url } from '../lib/url';
 import SiteHeader from '../components/SiteHeader.astro';
+import PageHead from '../components/PageHead.astro';
+import type { PhotoId } from '../lib/photos';
 import SiteFooter from '../components/SiteFooter.astro';
 interface Props {
   title: string;
@@ -10,6 +12,8 @@ interface Props {
   heroTitle?: string;
   heroDesc?: string;
   bare?: boolean;
+  /** 頁首照片（lib/photos.ts 的 id）。有給就用「左字右圖」的頁首，沒給就是純文字頁首。 */
+  photo?: PhotoId;
 }
 const {
   title,
@@ -18,6 +22,7 @@ const {
   heroTitle,
   heroDesc,
   bare = false,
+  photo,
 } = Astro.props;
 
 // meta description 的取用順序：明確傳入 → 該頁的 heroDesc → 全站預設。
@@ -85,19 +90,14 @@ const socialImageUrl = new URL('/og-default.png', Astro.site).toString();
   <body>
     <SiteHeader />
     {bare ? (
-      <main><slot /></main>
+      <main data-pagefind-body><slot /></main>
     ) : heroTitle ? (
-      <main>
-        <section class="page-hero">
-          <div class="page-hero__inner">
-            <h1>{heroTitle}</h1>
-            {heroDesc && <p>{heroDesc}</p>}
-          </div>
-        </section>
+      <main data-pagefind-body>
+        <PageHead title={heroTitle} desc={heroDesc} photo={photo} />
         <div class="page-content"><slot /></div>
       </main>
     ) : (
-      <main class="container" style="padding-block: var(--space-7) var(--space-9)"><slot /></main>
+      <main data-pagefind-body class="container" style="padding-block: var(--space-7) var(--space-9)"><slot /></main>
     )}
     <SiteFooter />
   </body>

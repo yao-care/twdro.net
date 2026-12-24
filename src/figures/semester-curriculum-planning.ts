@@ -1,7 +1,7 @@
 // 一學期課程「由淺入深」進度階梯：四個教學階段沿階梯往上爬，一顆球逐階前進。
 // 階段與名稱取自文章（第一～第四階段）；文章未定週次（時數依年齡/器材調整），故不標具體週次。
 // 示範 _base 共用元件的用法（drone／centerText／loop／Pt）。
-import { scaffold, drone, centerText, loop, type Pt } from './_base';
+import { TECH_INK, scaffold, drone, centerText, loop, type Pt } from './_base';
 
 export default function draw(mount: HTMLElement) {
   const { d3, svg, reduce } = scaffold(mount, { W: 640, H: 300, title: '一學期課程・由淺入深的進度階梯' });
@@ -42,7 +42,7 @@ export default function draw(mount: HTMLElement) {
   svg.selectAll('text.stage-n').data(stages).enter().append('text')
     .attr('class', 'stage-n')
     .attr('x', (d) => d.node.x).attr('y', (d) => d.node.y + 5).attr('text-anchor', 'middle')
-    .attr('font-size', 14).attr('font-weight', 800).attr('fill', 'var(--color-tech)')
+    .attr('font-size', 14).attr('font-weight', 800).attr('fill', TECH_INK)
     .text((d) => d.n);
   svg.selectAll('text.stage-name').data(stages).enter().append('text')
     .attr('class', 'stage-name')

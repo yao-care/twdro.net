@@ -1,5 +1,6 @@
 ---
 import { getCollection } from 'astro:content';
+import Heading from '../../components/Heading.astro';
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import { collectionPageJsonLd } from '../../lib/jsonld';
 const news = (await getCollection('news')).sort((a, b) => b.data.date.localeCompare(a.data.date));
@@ -21,14 +22,14 @@ const jsonld = collectionPageJsonLd({
 >
   <script type="application/ld+json" slot="head" set:html={JSON.stringify(jsonld)} />
   {/* 每則帶 id：news 沒有明細頁，錨點是 /rss.xml 唯一能指到單則的位置。 */}
-  <div style="display:grid;gap:16px">
-    {news.map((n) => (
-      <article class="panel" id={n.id}>
-        <p class="text-muted" style="font-size:1rem;margin:0 0 6px">{n.data.date}</p>
-        <h2 style="margin:0 0 10px;font-size:clamp(1.25rem,2.4vw,1.6rem)">{n.data.title}</h2>
-        {n.data.summary && <p style="margin:0 0 10px">{n.data.summary}</p>}
+  {news.map((n) => (
+    <article class="sec item" id={n.id}>
+      <time datetime={n.data.date}>{n.data.date.replaceAll('-', '.')}</time>
+      <div>
+        <h2><Heading text={n.data.title} /></h2>
+        {n.data.summary && <p>{n.data.summary}</p>}
         {n.data.source_url && (
-          <p style="margin:0;font-size:1rem">
+          <p class="note">
             <a
               href={n.data.source_url}
               rel="nofollow noopener"
@@ -40,7 +41,15 @@ const jsonld = collectionPageJsonLd({
             >來源{n.data.source_publisher ? `：${n.data.source_publisher}` : ''} ↗</a>
           </p>
         )}
-      </article>
-    ))}
-  </div>
+      </div>
+    </article>
+  ))}
 </BaseLayout>
+<style>
+  .item { scroll-margin-top: 12px; border-top-width: 1px; border-top-color: var(--color-border); }
+  .item:first-of-type { border-top: 0; }
+  .item h2 { margin: 6px 0 10px; font-size: var(--text-item); line-height: 1.4; }
+  .item p { max-width: 38rem; margin-bottom: 8px; }
+  time { font-family: var(--font-num); font-size: var(--text-item); font-weight: 700; line-height: 1.2; font-variant-numeric: tabular-nums; }
+  @media (min-width: 1024px) { .sec.item > time { grid-column: 1; font-size: 2rem; } .item h2 { margin-top: 0; } }
+</style>

@@ -1,4 +1,5 @@
 ---
+import Heading from '../components/Heading.astro';
 import BaseLayout from '../layouts/BaseLayout.astro';
 import { url } from '../lib/url';
 import { faqJsonLd } from '../lib/jsonld';
@@ -36,17 +37,20 @@ const jsonld = faqJsonLd(faqs.map((f) => ({ q: f.q, a: f.a })));
   heroDesc="關於無人機足球的玩法、規則、參賽與器材，最常被問到的問題整理在這裡。"
 >
   <script type="application/ld+json" slot="head" set:html={JSON.stringify(jsonld)} />
-  <div class="panel prose">
+  <div class="qa">
     {faqs.map((f) => (
-      <div>
-        <h2>{f.q}</h2>
-        <p>
-          {f.a}
-          {f.href && (
-            <>{' '}<a href={url(f.href)}>詳見「{f.hrefLabel}」→</a></>
-          )}
-        </p>
-      </div>
+      <section>
+        <h2><Heading text={f.q} /></h2>
+        <p>{f.a}</p>
+        {f.href && <a class="go" href={url(f.href)}><span>{f.hrefLabel}</span></a>}
+      </section>
     ))}
   </div>
 </BaseLayout>
+<style>
+  .qa { display: grid; gap: 0 64px; }
+  .qa section { padding-block: 24px 26px; border-top: 2px solid var(--color-text); }
+  .qa h2 { margin: 0 0 10px; font-size: var(--text-item); line-height: 1.35; }
+  .qa p { margin: 0 0 6px; }
+  @media (min-width: 900px) { .qa { grid-template-columns: 1fr 1fr; } .qa section { padding-block: 28px 40px; } }
+</style>

@@ -64,9 +64,7 @@ export function scaffold(mount: HTMLElement, opts: ScaffoldOpts = {}): Scaffold 
     .attr('y', 4)
     .attr('width', W - 8)
     .attr('height', H - 8)
-    .attr('rx', 12)
-    .attr('fill', 'var(--color-surface-muted)')
-    .attr('stroke', 'var(--color-border)');
+    .attr('fill', 'var(--color-surface-muted)');
 
   if (opts.title) {
     svg
@@ -83,9 +81,11 @@ export function scaffold(mount: HTMLElement, opts: ScaffoldOpts = {}): Scaffold 
   return { d3, svg, defs, W, H, reduce };
 }
 
-/** 兩隊代表色（藍 A／橘 B），與站台品牌一致。 */
-export const TEAM_A = 'var(--color-tech)';
-export const TEAM_B = 'var(--color-action)';
+/** 兩隊代表色（藍 A／橘 B）。深一階，當文字色時在白底上也看得清楚（≥4.5:1）。 */
+export const TEAM_A = 'oklch(48% 0.13 240)';
+export const TEAM_B = 'oklch(50% 0.15 45)';
+/** 結構色（暖琥珀）當文字用時的深色版。 */
+export const TECH_INK = 'oklch(48% 0.1 70)';
 
 // ─────────────────────────────────────────────────────────────
 // 飛行路徑數學（what-is-drone-soccer／striker-explained／starting… 共用）

@@ -2,7 +2,7 @@
 // 人數與角色取自 team-size.md：FAI F9A-B 每隊場上 3–5 人；FIDA Class 40 上場 5 人，
 // 分引導手／前鋒／自由人／清道夫／守門員五固定位置；唯前鋒穿越對方球門環才得分。
 // 球門環／球機／前鋒光環／角色標籤／浮動動畫皆走 _base 共用元件。
-import { scaffold, TEAM_A, goalRing, drone, strikerHalo, centerText, loop } from './_base';
+import { TECH_INK, scaffold, TEAM_A, goalRing, drone, strikerHalo, centerText, loop } from './_base';
 
 type Drone = { x: number; y: number; role: string; striker?: boolean };
 
@@ -24,7 +24,7 @@ export default function draw(mount: HTMLElement) {
 
   // 己方球門環（左緣，俯視為短垂直橢圓）
   goalRing(svg, { cx: field.x + 3, cy, rx: 5, ry: 26, width: 5 });
-  centerText(svg, { x: field.x + 8, y: field.y - 7, text: '己方球門環', size: 11, fill: 'var(--color-tech)', anchor: 'start' });
+  centerText(svg, { x: field.x + 8, y: field.y - 7, text: '己方球門環', size: 11, fill: TECH_INK, anchor: 'start' });
 
   // 中線
   svg.append('line').attr('x1', mid).attr('y1', field.y).attr('x2', mid).attr('y2', field.y + field.h)
@@ -34,7 +34,7 @@ export default function draw(mount: HTMLElement) {
   // 對方球門環（中線外，示意得分目標方向）
   const oppRingX = 578;
   goalRing(svg, { cx: oppRingX, cy, rx: 5, ry: 26, width: 5 }).attr('opacity', 0.55);
-  centerText(svg, { x: oppRingX, y: field.y - 7, text: '對方球門環', size: 11, fill: 'var(--color-tech)' }).attr('opacity', 0.7);
+  centerText(svg, { x: oppRingX, y: field.y - 7, text: '對方球門環', size: 11, fill: TECH_INK }).attr('opacity', 0.7);
 
   // 得分路線：唯前鋒可穿越對方球門環得分（曲線箭頭，維持原樣不走 annotate）
   svg.append('path').attr('d', `M420 150 Q510 130 ${oppRingX - 8} ${cy}`)

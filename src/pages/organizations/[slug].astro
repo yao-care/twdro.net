@@ -46,32 +46,32 @@ const jsonld = organizationJsonLd({
 <BaseLayout title={`${d.name} | twdro.net`} description={`${d.name}——${orgTypeLabel(d.org_type)}${d.country ? `，${d.country}` : '，臺灣'}推動無人機足球的單位。`} heroTitle={d.name} heroDesc={orgTypeLabel(d.org_type)}>
   <script type="application/ld+json" slot="head" set:html={JSON.stringify(jsonld)} />
   <Breadcrumb items={[{ name: '首頁', href: '/' }, { name: '參與單位', href: '/organizations/' }, { name: d.name, href: `/organizations/${org.id}/` }]} />
-  <section class="panel">
+  <section class="sec">
     <ul class="data-list">
       <li><span class="k">類型</span><span class="v">{orgTypeLabel(d.org_type)}</span></li>
       {d.country && <li><span class="k">國家／地區</span><span class="v">{d.country}</span></li>}
       {d.city && <li><span class="k">所在地</span><span class="v">{d.city}</span></li>}
-      {d.website && <li><span class="k">官方網站</span><span class="v"><a href={d.website} rel="nofollow noopener" target="_blank" style="font-weight:650">前往官網 ↗</a></span></li>}
+      {d.website && <li><span class="k">官方網站</span><span class="v"><a href={d.website} rel="nofollow noopener" target="_blank">前往官網 ↗</a></span></li>}
     </ul>
   </section>
 
   {d.programs && d.programs.length > 0 && (
-    <section class="panel">
+    <section class="sec">
       <h2>開設的課程／營隊</h2>
       <ul class="data-list">
         {d.programs.map((p) => <li><span class="v">{p}</span></li>)}
       </ul>
       {/* 本站不經手報名也不收費，寫明白比讓讀者猜好；價格一律不寫（鐵則 5）。 */}
-      <p class="text-muted" style="font-size:1rem;margin:12px 0 0">
+      <p class="note">
         開課時間、對象與費用以該單位公告為準，本站不代收報名、不排名亦不推薦。
       </p>
     </section>
   )}
 
   {events.length > 0 && (
-    <section class="panel">
+    <section class="sec">
       <h2>主辦或合辦的賽事</h2>
-      <p class="text-muted" style="margin:0 0 12px;font-size:1rem">
+      <p class="note">
         本站收錄的賽事中，主辦或合辦單位包含此單位者。多方合辦時各方並列，不分主次。
       </p>
       <ul class="data-list">
@@ -80,7 +80,7 @@ const jsonld = organizationJsonLd({
             <span class="k">{e.data.schedule.event_start ?? '日期未定'}</span>
             <span class="v">
               <a href={url(`/events/${e.id}/`)}>{e.data.title}</a>
-              <span style="display:block;color:var(--color-text-muted);font-size:.95rem;margin-top:4px">{e.data.organizer}</span>
+              <span class="sub">{e.data.organizer}</span>
             </span>
           </li>
         ))}
@@ -89,7 +89,7 @@ const jsonld = organizationJsonLd({
   )}
 
   {rulebooks.length > 0 && (
-    <section class="panel">
+    <section class="sec">
       <h2>訂定的規則</h2>
       <ul class="data-list">
         {rulebooks.map((b) => (
@@ -99,7 +99,7 @@ const jsonld = organizationJsonLd({
           </li>
         ))}
       </ul>
-      <p class="text-muted" style="font-size:1rem;margin:12px 0 0">
+      <p class="note">
         條文以官方規則書原文為準，本站不代為解釋規則。四套規則的差異見
         <a href={url('/rules/compare/')}>規則比較器</a>。
       </p>
@@ -107,19 +107,19 @@ const jsonld = organizationJsonLd({
   )}
 
   {equipment.length > 0 && (
-    <section class="panel">
+    <section class="sec">
       <h2>本站收錄的球機</h2>
-      <ul class="card-grid">
+      <ul class="names">
         {equipment.map((it) => (
           <li>
-            <a class="card-link" href={url(`/equipment/${it.id}/`)}>
+            <a href={url(`/equipment/${it.id}/`)}>
               <span class="name">{it.data.model}</span>
               {it.data.list_price && <span class="meta">{it.data.list_price.split('（')[0]}</span>}
             </a>
           </li>
         ))}
       </ul>
-      <p class="text-muted" style="font-size:1rem;margin:12px 0 0">
+      <p class="note">
         售價與售況以廠商最新公告為準，本站不販售器材、不排名亦不推薦。整隊預算見
         <a href={url('/equipment/budget/')}>預算試算器</a>。
       </p>
@@ -127,12 +127,12 @@ const jsonld = organizationJsonLd({
   )}
 
   {teams.length > 0 && (
-    <section class="panel">
+    <section class="sec">
       <h2>相關隊伍</h2>
-      <ul class="card-grid">
+      <ul class="names">
         {teams.map((t) => (
           <li>
-            <a class="card-link" href={url(`/teams/${t.id}`)}>
+            <a href={url(`/teams/${t.id}`)}>
               <span class="name">{t.data.name}</span>
               {t.data.city && <span class="meta">{[t.data.city, t.data.district].filter(Boolean).join(' ')}</span>}
             </a>
@@ -143,7 +143,7 @@ const jsonld = organizationJsonLd({
   )}
 
   {articles.length > 0 && (
-    <section class="panel">
+    <section class="sec">
       <h2>站上提到這個單位的文章</h2>
       <ul class="data-list">
         {articles.map((a) => (
@@ -154,8 +154,8 @@ const jsonld = organizationJsonLd({
   )}
 
   {d.sources && d.sources.length > 0 && (
-    <section class="panel"><SourceBlock sources={d.sources} title={d.name} /></section>
+    <section class="sec"><SourceBlock sources={d.sources} title={d.name} /></section>
   )}
 
-  <p class="text-muted" style="font-size:1rem;margin-top:16px">收錄以公開資料佐證有推動無人機足球之單位；不含個別選手資訊。<a href={url('/organizations/')}>← 回參與單位列表</a></p>
+  <p class="note">收錄以公開資料佐證有推動無人機足球之單位；不含個別選手資訊。<a href={url('/organizations/')}>← 回參與單位列表</a></p>
 </BaseLayout>

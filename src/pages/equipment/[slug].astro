@@ -53,22 +53,23 @@ const heroDesc = [brandShort, specSummary, priceText ? `參考售價 ${priceText
 <BaseLayout title={pageTitle} description={metaDescription} heroTitle={`${d.brand} ${d.model}`} heroDesc={heroDesc}>
   <Breadcrumb items={[{ name: '首頁', href: '/' }, { name: '器材', href: '/equipment/' }, { name: `${d.brand} ${d.model}`, href: `/equipment/${item.id}/` }]} />
   {rows.length > 0 && (
-    <section class="panel">
+    <section class="sec">
+      <h2>規格與售價</h2>
       <ul class="data-list">
         {rows.map(([k, v]) => <li><span class="k">{k}</span><span class="v">{v}</span></li>)}
       </ul>
     </section>
   )}
   {org && (
-    <section class="panel">
-      <h2 style="margin-top:0">這台是誰做的</h2>
-      <p style="margin:0">
-        {d.model} 由 <a href={url(`/organizations/${org.id}/`)} style="font-weight:650">{org.data.name} →</a> 生產或代理。
+    <section class="sec">
+      <h2>這台是誰做的</h2>
+      <p>
+        {d.model} 由 <a href={url(`/organizations/${org.id}/`)}>{org.data.name}</a> 生產或代理。
         該單位在臺灣無人機足球裡做了什麼、有沒有開課或營隊，都在單位頁上，並標明來源。
       </p>
     </section>
   )}
   {d.sources && d.sources.length > 0 && (
-    <section class="panel"><SourceBlock sources={d.sources} title={`${d.brand} ${d.model}`} /></section>
+    <section class="sec"><SourceBlock sources={d.sources} title={`${d.brand} ${d.model}`} /></section>
   )}
 </BaseLayout>

@@ -2,7 +2,7 @@
 // 但只有被標記為前鋒者（虛線光環）計「+1 得分」，非前鋒穿門則「不得分」。
 // 示範 _base 共用元件的用法（goalRing／drone／strikerHalo／roundedBox／centerText／bezPt／lerpPt／loop…）。
 import {
-  scaffold,
+  TECH_INK, scaffold,
   goalRing, drone, strikerHalo, roundedBox, centerText,
   bezPt, lerpPt, loop, type Pt,
 } from './_base';
@@ -31,7 +31,7 @@ export default function draw(mount: HTMLElement) {
 
     // 對方球門環
     const ring = goalRing(g, { cx: p.ring.x, cy: p.ring.y });
-    centerText(g, { x: p.ring.x, y: p.ring.y + 52, text: '對方球門環', size: 10.5, fill: 'var(--color-tech)' });
+    centerText(g, { x: p.ring.x, y: p.ring.y + 52, text: '對方球門環', size: 10.5, fill: TECH_INK });
 
     // 起飛區
     roundedBox(g, { x: p.start.x - 22, y: p.ring.y + 40, w: 44, h: 14, rx: 2, strokeWidth: 1 });

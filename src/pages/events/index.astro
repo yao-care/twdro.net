@@ -5,7 +5,8 @@ import EventCard from '../../components/EventCard.astro';
 import SubscribeBox from '../../components/SubscribeBox.astro';
 import { url } from '../../lib/url';
 import { isPublicEvent } from '../../lib/enums';
-import { hasTeam } from '../../lib/results';
+import { taipeiToday, isPast } from '../../lib/timeline';
+import { hasTeam, championLines } from '../../lib/results';
 import { citySlug } from '../../lib/geo.mjs';
 import { aggHref, yearOf } from '../../lib/aggregate.mjs';
 import { collectionPageJsonLd } from '../../lib/jsonld';
@@ -30,9 +31,13 @@ const OPEN = ['registration_open'];
 const UPCOMING = ['announced', 'registration_closed', 'ongoing', 'postponed'];
 const DONE = ['completed', 'results_pending', 'archived'];
 
-const open = all.filter((e) => OPEN.includes(e.data.status)).sort(byDateAsc);
-const upcoming = all.filter((e) => UPCOMING.includes(e.data.status)).sort(byDateAsc);
-const done = all.filter((e) => DONE.includes(e.data.status)).sort(byDateDesc);
+// 賽期最後一天過了就不再算「還沒打」，改列到已結束（卡片上仍標「賽期已過，狀態未更新」）。
+// 判斷在 lib/timeline，與首頁共用；建置後才過期的由頁尾 script 在讀者端搬。
+const today = taipeiToday();
+const past = (e: EventEntry) => isPast(e.data, today);
+const open = all.filter((e) => OPEN.includes(e.data.status) && !past(e)).sort(byDateAsc);
+const upcoming = all.filter((e) => UPCOMING.includes(e.data.status) && !past(e)).sort(byDateAsc);
+const done = all.filter((e) => DONE.includes(e.data.status) || past(e)).sort(byDateDesc);
 const other = all.filter((e) =>
   ![...OPEN, ...UPCOMING, ...DONE].includes(e.data.status)).sort(byDateDesc);   // cancelled 等
 
@@ -84,6 +89,7 @@ for (const e of all) {
 const seriesList = [...seriesCounts.entries()].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0], 'zh-Hant'));
 const yearList = [...yearCounts.entries()].sort((a, b) => b[0].localeCompare(a[0]));
 
+const DONE_OPEN = 8;   // 已結束的先列最近幾場，其餘收合
 const groups = [
   { key: 'open', heading: '開放報名中', items: open,
     note: '報名期間以主辦單位公告為準，點進去可看報名截止日與報名連結。' },
@@ -92,7 +98,15 @@ const groups = [
   { key: 'done', heading: '已結束', items: done,
     note: '已結束的賽事。有查到成績的會列出名次，查不到就留白。' },
   { key: 'other', heading: '取消或延期', items: other, note: '' },
-].filter((g) => g.items.length > 0);
+];
+const ahead = groups.filter((g) => ['open', 'upcoming'].includes(g.key) && g.items.length > 0);
+const after = groups.filter((g) => ['done', 'other'].includes(g.key) && g.items.length > 0);
+const card = (e: EventEntry) => ({
+  id: e.id, title: e.data.title, status: e.data.status,
+  eventStart: e.data.schedule.event_start, eventEnd: e.data.schedule.event_end,
+  city: e.data.schedule.city, venue: e.data.schedule.venue_name,
+  registrationEnd: e.data.schedule.registration_end, registrationUrl: e.data.registration_url, winners: championLines(e.data.results),
+});
 
 // 索引頁原本一個 JSON-LD 都沒有（含旗艦頁 /events），等於有整份賽事資料庫卻沒告訴 Google
 // 這頁在列什麼。ItemList 只列公開賽事，與畫面同一份 `all`，不會各說各話。
@@ -109,107 +123,121 @@ const jsonld = collectionPageJsonLd({
   description={`台灣（臺灣）無人機足球比賽與賽事資料：收錄臺灣 ${twCount} 場與臺灣隊伍出賽的國際賽 ${intlCount} 場、共 ${series.length} 個系列，整理報名狀態、比賽日期、地點與成績。`}
   heroTitle="台灣無人機足球比賽與賽事"
   heroDesc="查台灣（臺灣）無人機足球的報名、賽程、比賽日期、地點與成績。"
+  photo="checkIn"
 >
   <script type="application/ld+json" slot="head" set:html={JSON.stringify(jsonld)} />
-  <section class="panel" style="margin-bottom:20px">
+  {ahead.map((g) => (
+    <section class="sec band band--lime" data-group={g.key}>
+      <h2>{g.heading}（<span data-count>{g.items.length}</span>）</h2>
+      <p>{g.note}</p>
+      <div data-cards>{g.items.map((e) => <EventCard {...card(e)} />)}</div>
+    </section>
+  ))}
+
+  <section class="sec">
     <h2>在台灣找無人機足球，先從這裡開始</h2>
-    <p style="margin:0 0 16px">
+    <p>
       本頁是台灣無人機足球的賽事入口：先看目前能報名或即將舉行的比賽，再往下找已結束賽事的成績與歷年系列。
       日期、地點、報名狀態與成績都以公開資料整理，查不到的欄位留白，不以推測填補。
     </p>
-    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(9rem,1fr));gap:12px;margin-bottom:18px">
-      <div style="padding:14px;background:var(--color-surface-muted);border-radius:10px">
-        <strong style="display:block;font-size:1.35rem">{twCount}</strong>
-        <span class="text-muted">臺灣賽事</span>
-      </div>
-      <div style="padding:14px;background:var(--color-surface-muted);border-radius:10px">
-        <strong style="display:block;font-size:1.35rem">{intlCount}</strong>
-        <span class="text-muted">臺灣隊伍出賽的國際賽</span>
-      </div>
-      <div style="padding:14px;background:var(--color-surface-muted);border-radius:10px">
-        <strong style="display:block;font-size:1.35rem">{series.length}</strong>
-        <span class="text-muted">賽事系列</span>
-      </div>
-      <div style="padding:14px;background:var(--color-surface-muted);border-radius:10px">
-        <strong style="display:block;font-size:1.35rem">{cityCount}</strong>
-        <span class="text-muted">舉辦縣市</span>
-      </div>
-      <div style="padding:14px;background:var(--color-surface-muted);border-radius:10px">
-        <strong style="display:block;font-size:1.35rem">{resultCount}</strong>
-        <span class="text-muted"><a href={url('/events/results')}>已有成績 →</a></span>
-      </div>
-    </div>
-    <div style="margin:0 0 18px">
-      <h3 style="margin:0 0 8px;font-size:1.02rem">依縣市找</h3>
-      <p style="margin:0;line-height:2">
-        {cities.map((c) => (
-          <><a href={url(`/events/city/${c.slug}/`)} style="display:inline-block;padding:.2rem .7rem;margin:0 .4rem .2rem 0;border:1px solid var(--color-border);border-radius:999px">{c.name}<span class="text-muted" style="font-size:.88rem">　{c.count}</span></a></>
-        ))}
-      </p>
-    </div>
-    <div style="margin:0 0 18px">
-      <h3 style="margin:0 0 8px;font-size:1.02rem">依系列找</h3>
-      <p style="margin:0;line-height:2">
-        {seriesList.map(([name, count]) => (
-          <><a href={url(aggHref('/events/series/', name))} style="display:inline-block;padding:.2rem .7rem;margin:0 .4rem .2rem 0;border:1px solid var(--color-border);border-radius:999px">{name}<span class="text-muted" style="font-size:.88rem">　{count}</span></a></>
-        ))}
-      </p>
-    </div>
-    <div style="margin:0 0 18px">
-      <h3 style="margin:0 0 8px;font-size:1.02rem">依年度找</h3>
-      <p style="margin:0;line-height:2">
-        {yearList.map(([y, count]) => (
-          <><a href={url(aggHref('/events/year/', y))} style="display:inline-block;padding:.2rem .7rem;margin:0 .4rem .2rem 0;border:1px solid var(--color-border);border-radius:999px">{y} 年賽事總表<span class="text-muted" style="font-size:.88rem">　{count}</span></a></>
-        ))}
-      </p>
-    </div>
-    <ul class="card-grid" style="margin:0">
-      <li><a class="card-link" href={url('/events/results')}><span class="name">看比賽成績</span><span class="meta">各賽事名次一次看完，附原始公告來源</span></a></li>
-      <li><a class="card-link" href={url('/events/calendar')}><span class="name">按月份找賽程</span><span class="meta">日曆檢視、狀態篩選與報名截止日</span></a></li>
-      <li><a class="card-link" href={url('/learn/taiwan-competitions-overview')}><span class="name">比較賽事系列</span><span class="meta">教育部、天穹盃、教育科技盃與縣市賽規格差異</span></a></li>
-      <li><a class="card-link" href={url('/organizations')}><span class="name">找主辦與推廣單位</span><span class="meta">協會、學校、政府與器材／課程單位</span></a></li>
+    <ul class="nums">
+      <li><b>{twCount}</b><span>臺灣賽事</span></li>
+      <li><b>{intlCount}</b><span>臺灣隊伍出賽的國際賽</span></li>
+      <li><b>{series.length}</b><span>賽事系列</span></li>
+      <li><b>{cityCount}</b><span>舉辦縣市</span></li>
+      <li><b>{resultCount}</b><span><a href={url('/events/results')}>已有成績</a></span></li>
     </ul>
+    <div class="find">
+      <h3 class="chips-title">依縣市找</h3>
+      <p class="chips">{cities.map((c) => <a class="chip" href={url(`/events/city/${c.slug}/`)}>{c.name}<b>{c.count}</b></a>)}</p>
+      <h3 class="chips-title">依年度找</h3>
+      <p class="chips">{yearList.map(([y, count]) => <a class="chip" href={url(aggHref('/events/year/', y))}>{y} 年賽事總表<b>{count}</b></a>)}</p>
+    </div>
   </section>
 
-  <SubscribeBox />
-
-  {series.length > 0 && (
-    <section class="panel" style="margin-bottom:20px">
-      <h2>賽事系列</h2>
-      <p style="margin:0 0 12px;color:var(--color-text-muted)">
-        同一個系列會在不同城市辦分站，規則與組別多半一致。
-      </p>
-      <ul style="margin:0;padding-left:1.4em">
-        {series.map(([name, info]) => (
-          <li style="margin-bottom:6px">
-            {name} — 收錄 {info.count} 場{info.withResults > 0 ? `，其中 ${info.withResults} 場已有成績` : ''}
-          </li>
-        ))}
-      </ul>
-    </section>
-  )}
-
-  {groups.map((g) => (
-    <section style="margin-bottom:32px">
-      <h2 style="margin:0 0 6px">{g.heading}（{g.items.length}）</h2>
-      {g.note && <p style="margin:0 0 16px;color:var(--color-text-muted)">{g.note}</p>}
-      <div style="display:grid;gap:18px">
-        {g.items.map((e) => (
-          <EventCard
-            id={e.id}
-            title={e.data.title}
-            status={e.data.status}
-            eventStart={e.data.schedule.event_start}
-            eventEnd={e.data.schedule.event_end}
-            city={e.data.schedule.city}
-            venue={e.data.schedule.venue_name}
-            registrationEnd={e.data.schedule.registration_end}
-            registrationUrl={e.data.registration_url}
-          />
-        ))}
+  {after.map((g) => (
+    <section class="sec" data-group={g.key}>
+      <h2>{g.heading}（<span data-count>{g.items.length}</span>）</h2>
+      <div>
+        {g.note && <p>{g.note}</p>}
+        <div data-cards>{g.items.slice(0, DONE_OPEN).map((e) => <EventCard {...card(e)} />)}</div>
+        {g.items.length > DONE_OPEN && (
+          <details class="fold">
+            <summary>更早的 {g.items.length - DONE_OPEN} 場</summary>
+            <div>{g.items.slice(DONE_OPEN).map((e) => <EventCard {...card(e)} />)}</div>
+          </details>
+        )}
       </div>
     </section>
   ))}
 
+  <SubscribeBox />
+
+  {series.length > 0 && (
+    <section class="sec">
+      <h2>賽事系列</h2>
+      <div>
+        <p>同一個系列會在不同城市辦分站，規則與組別多半一致。</p>
+        <ul class="names series">
+          {seriesList.map(([name]) => {
+            const info = seriesMap.get(name)!;
+            return (
+              <li><a href={url(aggHref('/events/series/', name))}>
+                <span class="name">{name}</span>
+                <span class="meta">收錄 {info.count} 場{info.withResults > 0 ? `，其中 ${info.withResults} 場已有成績` : ''}</span>
+              </a></li>
+            );
+          })}
+        </ul>
+      </div>
+    </section>
+  )}
+
+  <section class="sec band">
+    <h2>成績、賽程與單位</h2>
+    <ul class="names">
+      <li><a href={url('/events/results')}><span class="name">看比賽成績</span><span class="meta">各賽事名次一次看完，附原始公告來源</span></a></li>
+      <li><a href={url('/events/calendar')}><span class="name">按月份找賽程</span><span class="meta">日曆檢視、狀態篩選與報名截止日</span></a></li>
+      <li><a href={url('/learn/taiwan-competitions-overview')}><span class="name">比較賽事系列</span><span class="meta">教育部、天穹盃、教育科技盃與縣市賽規格差異</span></a></li>
+      <li><a href={url('/organizations')}><span class="name">找主辦與推廣單位</span><span class="meta">協會、學校、政府與器材／課程單位</span></a></li>
+    </ul>
+  </section>
+
   {all.length === 0 && <p>目前沒有可公開的賽事資料。</p>}
 </BaseLayout>
+
+<script>
+  import { taipeiToday, isForward } from '../../lib/timeline';
+  // 建置之後才過了賽期的比賽，由讀者端搬到「已結束」最上面，並修正兩邊的場數。
+  const today = taipeiToday();
+  const doneSec = document.querySelector<HTMLElement>('[data-group="done"]');
+  const target = doneSec?.querySelector<HTMLElement>('[data-cards]');
+  const bump = (sec: HTMLElement | null | undefined, n: number) => {
+    const c = sec?.querySelector<HTMLElement>('[data-count]');
+    if (c) c.textContent = String(Number(c.textContent) + n);
+    return Number(c?.textContent ?? 0);
+  };
+  if (target) {
+    document.querySelectorAll<HTMLElement>('[data-group="open"], [data-group="upcoming"]').forEach((sec) => {
+      sec.querySelectorAll<HTMLElement>('.event-card').forEach((el) => {
+        const last = el.dataset.eventLast;
+        if (!last || last >= today || !isForward(el.dataset.eventStatus ?? '')) return;
+        const next = [...target.children].find((c) => ((c as HTMLElement).dataset.eventStart ?? '') < (el.dataset.eventStart ?? ''));
+        target.insertBefore(el, next ?? null);
+        bump(doneSec, 1);
+        if (bump(sec, -1) === 0) sec.hidden = true;
+      });
+    });
+  }
+</script>
+<style>
+  .find { margin-top: 30px; }
+  .band--lime :global(.event-card) { border-color: currentColor; }
+  .band--lime :global(.event-card__month-day) { font-size: clamp(3.4rem, 2.4rem + 3vw, 4.6rem); line-height: .86; }
+  .band--lime :global(.event-card__title) { font-size: var(--text-item); }
+  .band--lime :global(.event-card__title a), .band--lime :global(.event-card__year), .band--lime :global(.event-card__meta) { color: var(--color-action-ink); }
+  .band--lime :global(.event-card) { display: block; }
+  .band--lime :global(.event-card__date) { display: flex; align-items: baseline; gap: 12px; margin-bottom: 10px; }
+  [data-group][hidden] { display: none; }
+  @media (min-width: 768px) { .band--lime :global(.event-card) { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: end; } .band--lime :global(.event-card__date) { display: block; margin: 0; } }
+</style>

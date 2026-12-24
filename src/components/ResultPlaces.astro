@@ -1,0 +1,26 @@
+---
+// 一組名次：冠軍放大，其餘一行一個。只到隊名（站規鐵則 2）。成績總表、賽事頁共用。
+import { hasTeam, teamText, type ResultBlock } from '../lib/results';
+interface Props { block?: ResultBlock; }
+const { block: b } = Astro.props;
+const rest = [
+  ['亞軍', b?.runner_up_team], ['季軍', b?.third_place_team], ['殿軍', b?.fourth_place_team],
+].filter(([, t]) => hasTeam(t as any)).map(([k, t]) => [k as string, teamText(t as any)]);
+if (b?.merit_teams?.length) rest.push(['優勝', b.merit_teams.join('、')]);
+for (const o of b?.other_places ?? []) rest.push([o.place, teamText(o.team)]);
+---
+<div class="places">
+  {hasTeam(b?.champion_team) && <p class="places__top"><span>冠軍</span><strong>{teamText(b?.champion_team)}</strong></p>}
+  {rest.length > 0 && <ul class="places__rest">{rest.map(([k, t]) => <li class:list={[k.length > 5 && 'long']}><span>{k}</span><b>{t}</b></li>)}</ul>}
+</div>
+<style>
+  .places__top { margin: 0; padding: 10px 14px 12px; background: var(--color-action); color: var(--color-action-ink); }
+  .places__top span { display: block; font-size: var(--text-note); font-weight: 700; line-height: 1.4; }
+  .places__top strong { display: block; font-size: var(--text-lead); font-weight: 800; line-height: 1.35; }
+  .places__rest { margin: 0; padding: 0; list-style: none; }
+  .places__rest li { display: grid; grid-template-columns: 3.4em minmax(0, 1fr); gap: 10px; padding: 9px 0; border-bottom: 1px solid var(--color-border); line-height: 1.5; }
+  .places__rest .long { display: block; }
+  .places__rest .long span { display: block; }
+  .places__rest span { color: var(--color-text-muted); font-size: var(--text-note); font-weight: 650; }
+  .places__rest b { font-weight: 650; }
+</style>

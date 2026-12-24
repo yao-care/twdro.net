@@ -1,6 +1,6 @@
 // 球機結構標註（正視）：球形防護框、四組馬達＋螺旋槳、中央飛控、電池，
 // 並以引線帶出文章的三項安全重點（防護框材質、槳徑上限、Fail-safe 斷訊停馬達）。
-import { scaffold, annotate, roundedBox, centerText, loop, type Sel, type Pt } from './_base';
+import { TECH_INK, TEAM_B, scaffold, annotate, roundedBox, centerText, loop, type Sel, type Pt } from './_base';
 
 export default function draw(mount: HTMLElement) {
   const { svg, reduce } = scaffold(mount, { W: 640, H: 320, title: '球機結構解剖（正視示意）' });
@@ -28,7 +28,7 @@ export default function draw(mount: HTMLElement) {
     .attr('fill', 'var(--color-success)').attr('opacity', 0.85);
   // 電池（下半）
   roundedBox(svg, { x: bx + 4, y: mid + 2, w: bodyW - 8, h: bodyH / 2 - 6, rx: 3, fill: 'none', stroke: 'var(--color-action)' });
-  centerText(svg, { x: cx, y: mid + bodyH / 4 + 2, text: '4S', size: 10, weight: 700, fill: 'var(--color-action)' });
+  centerText(svg, { x: cx, y: mid + bodyH / 4 + 2, text: '4S', size: 10, weight: 700, fill: TEAM_B });
 
   // ── 四組馬達＋螺旋槳（X 型配置，最多 4 顆） ──
   const motors: Pt[] = [
@@ -58,11 +58,11 @@ export default function draw(mount: HTMLElement) {
   });
   annotate(svg, {
     from: { x: LX, y: 132 }, to: motors[1],
-    title: '馬達＋螺旋槳 ×4', desc: '最多 4 顆，槳徑 ≤ 3 吋、禁金屬槳', color: 'var(--color-tech)',
+    title: '馬達＋螺旋槳 ×4', desc: '最多 4 顆，槳徑 ≤ 3 吋、禁金屬槳', color: TECH_INK,
   });
   annotate(svg, {
     from: { x: LX, y: 190 }, to: { x: cx + 12, y: by + 16 },
-    title: '飛控', desc: '統籌動力與訊號的中央控制核心', color: 'var(--color-tech)',
+    title: '飛控', desc: '統籌動力與訊號的中央控制核心', color: TECH_INK,
   });
   annotate(svg, {
     from: { x: LX, y: 248 }, to: { x: cx + 7, y: by + 18 },

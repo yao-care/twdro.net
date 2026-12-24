@@ -1,5 +1,6 @@
 ---
 import { getCollection } from 'astro:content';
+import Heading from '../../components/Heading.astro';
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import EquipmentPriceTable from '../../components/EquipmentPriceTable.astro';
 import { url } from '../../lib/url';
@@ -39,34 +40,43 @@ const jsonld = collectionPageJsonLd({
   description={metaDescription}
   heroTitle="無人機足球價格與購買指南"
   heroDesc={`臺灣買得到的無人機飛球／無人機足球球機，${brandCount} 個品牌共 ${items.length} 款；先看價格內容與賽事規格，再決定買現成機或材料包。`}
+  photo="threeDrones"
 >
   <script type="application/ld+json" slot="head" set:html={JSON.stringify(jsonld)} />
-  <section class="panel" style="margin-bottom:20px">
+  <section class="sec" id="price-comparison">
+    <h2><Heading text="無人機足球球機價格比較" /></h2>
+    <p class="note">
+      現售機型排在前面，已完售機型另外保留作為歷史價格與規格參考；完整規格請點進機型頁。
+    </p>
+    <div><EquipmentPriceTable /></div>
+  </section>
+
+  <section class="sec band">
     <h2>先回答三個購買問題</h2>
-    <p style="margin:0 0 14px">
+    <p>
       這頁先把本站收錄的機型與參考售價攤開；真正下單前，還要確認目標賽事規格、價格包含哪些配件，以及是否需要自己組裝。
     </p>
-    <ul class="card-grid" style="margin:0">
+    <ul class="names">
       <li>
-        <a class="card-link" href={url('/learn/entry-cost')}>
+        <a href={url('/learn/entry-cost')}>
           <span class="name">只想抓入門預算</span>
           <span class="meta">球機、電池、備品、場地與報名費怎麼算</span>
         </a>
       </li>
       <li>
-        <a class="card-link" href={url('/learn/choosing-your-first-drone')}>
+        <a href={url('/learn/choosing-your-first-drone')}>
           <span class="name">準備買第一台</span>
           <span class="meta">先對準 20／40 公分級與賽事檢錄條件</span>
         </a>
       </li>
       <li>
-        <a class="card-link" href={url('/learn/drone-assembly-basics')}>
+        <a href={url('/learn/drone-assembly-basics')}>
           <span class="name">打算買材料包</span>
           <span class="meta">看組裝順序、槳與電池線材的檢查步驟</span>
         </a>
       </li>
       <li>
-        <a class="card-link" href={url('/equipment/budget')}>
+        <a href={url('/equipment/budget')}>
           <span class="name">要編一整隊的預算</span>
           <span class="meta">含備援機、電池與備品，逐款比整隊總價</span>
         </a>
@@ -74,35 +84,26 @@ const jsonld = collectionPageJsonLd({
     </ul>
   </section>
 
-  <section class="panel" style="margin-bottom:20px">
+  <section class="sec">
     <h2>目前價格資料怎麼讀</h2>
-    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(10rem,1fr));gap:12px;margin-bottom:16px">
-      <div style="padding:14px;background:var(--color-surface-muted);border-radius:10px">
-        <strong style="display:block;font-size:1.35rem">{currentItems.length}</strong>
-        <span class="text-muted">現售或未標完售</span>
-      </div>
-      <div style="padding:14px;background:var(--color-surface-muted);border-radius:10px">
-        <strong style="display:block;font-size:1.35rem">{pricedCurrentItems.length}</strong>
-        <span class="text-muted">有可排序參考價</span>
-      </div>
-      <div style="padding:14px;background:var(--color-surface-muted);border-radius:10px">
-        <strong style="display:block;font-size:1.35rem">{priceRange ? `NT$${priceRange}` : '—'}</strong>
-        <span class="text-muted">現售價位帶</span>
-      </div>
-    </div>
-    <p style="margin:0">
+    <ul class="nums">
+      <li><b>{currentItems.length}</b><span>現售或未標完售</span></li>
+      <li><b>{pricedCurrentItems.length}</b><span>有可排序參考價</span></li>
+      <li class="nums__wide"><b>{priceRange ? `NT$${priceRange}` : '—'}</b><span>現售價位帶</span></li>
+    </ul>
+    <p>
       表上的價格可能是材料包、單機、多電池組、課程或整套方案，不能只看數字排序。
       每筆資料都可點進去看完整規格與來源；價格與售況仍以廠商最新公告為準。
     </p>
   </section>
 
-  <p style="margin:0 0 24px">
-    <a class="btn-action" href={url('/equipment/budget')}>預算試算器 →</a>
-    <a class="btn-outline" href={url('/equipment/compliance-check')} style="margin-left:10px">球機合規檢查器</a>
-    <a class="btn-outline" href={url('/learn/drone-size-20cm-vs-40cm')} style="margin-left:10px">先分清 20／40 公分級</a>
+  <p class="acts">
+    <a class="btn-action" href={url('/equipment/budget')}>預算試算器</a>
+    <a class="go" href={url('/equipment/compliance-check')}><span>球機合規檢查器</span></a>
+    <a class="go" href={url('/learn/drone-size-20cm-vs-40cm')}><span>先分清 20／40 公分級</span></a>
   </p>
 
-  <p class="text-muted" style="margin:0 0 24px">
+  <p class="note">
     還沒玩過，想先知道怎麼玩、幾人一隊，見
     <a href={url('/learn/what-is-drone-soccer')}>什麼是無人機足球</a>；
     想先看<strong>無人機足球價格與入門預算</strong>，見
@@ -113,17 +114,9 @@ const jsonld = collectionPageJsonLd({
     <a href={url('/learn/drone-assembly-basics')}>球機怎麼組裝</a>。
   </p>
 
-  <section class="panel" id="price-comparison">
-    <h2>無人機足球球機價格比較</h2>
-    <p class="text-muted" style="margin:0 0 16px">
-      現售機型排在前面，已完售機型另外保留作為歷史價格與規格參考；完整規格請點進機型頁。
-    </p>
-    <EquipmentPriceTable />
-  </section>
-
-  <section class="panel">
+  <section class="sec">
     <h2>買之前最後檢查</h2>
-    <ul style="margin:0;padding-left:1.4em">
+    <ul class="dots">
       <li>先確認目標賽事採用哪一套規則與球機級距。</li>
       <li>以學校名義採購的，機器登記在學校名下就進入不分重量的註冊範圍，指導老師與學生的操作證要求也不同——見<a href={url('/learn/drone-registration-and-licence')}>球機要不要註冊、老師要不要考照</a>。</li>
       <li>確認參考售價包含幾顆電池、遙控器、保固或課程，不把方案價當成裸機價。</li>
@@ -131,3 +124,9 @@ const jsonld = collectionPageJsonLd({
     </ul>
   </section>
 </BaseLayout>
+<style>
+  .nums { margin-bottom: 20px; }
+  .nums__wide { grid-column: 1 / -1; }
+  .nums__wide b { white-space: nowrap; }
+  @media (min-width: 768px) { .nums { grid-template-columns: 1fr 1fr 2.6fr; } .nums__wide { grid-column: auto; } }
+</style>

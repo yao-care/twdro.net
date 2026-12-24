@@ -1,5 +1,6 @@
 ---
 import { getCollection } from 'astro:content';
+import Heading from '../../components/Heading.astro';
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import { url } from '../../lib/url';
 import { ORG_TYPE_ORDER, orgTypeLabel } from '../../lib/enums';
@@ -28,36 +29,38 @@ const jsonld = collectionPageJsonLd({
   heroDesc="查台灣（臺灣）推動無人機足球的協會、學校、政府、廠商與課程單位。"
 >
   <script type="application/ld+json" slot="head" set:html={JSON.stringify(jsonld)} />
-  <section class="panel" style="margin-bottom:20px">
-    <h2>台灣無人機足球要找誰</h2>
-    <p style="margin:0 0 16px">
+  <section class="sec">
+    <h2><Heading text="台灣無人機足球要找誰" /></h2>
+    <p>
       這份名錄整理台灣推動無人機足球的協會、學校、政府、廠商與開課單位，也收錄制定國際規則的組織。
       如果你的目的是找比賽，先看<a href={url('/events')}>台灣無人機足球賽事</a>；想了解各類單位負責什麼，再讀
-      <a href={url('/learn/who-promotes-drone-soccer-taiwan')} style="font-weight:650">臺灣有哪些單位在推無人機足球</a>。
+      <a href={url('/learn/who-promotes-drone-soccer-taiwan')}>臺灣有哪些單位在推無人機足球</a>。
     </p>
-    <ul class="card-grid" style="margin:0">
-      <li><a class="card-link" href={url('/events')}><span class="name">找比賽與報名</span><span class="meta">看賽程、地點、報名狀態與成績</span></a></li>
-      <li><a class="card-link" href={url('/equipment')}><span class="name">找器材與課程方案</span><span class="meta">比較球機價格，先對準目標賽事規格</span></a></li>
-      <li><a class="card-link" href={url('/teams')}><span class="name">找隊伍與學校</span><span class="meta">從現有隊伍與所屬單位開始接觸</span></a></li>
+    <ul class="names">
+      <li><a href={url('/events')}><span class="name">找比賽與報名</span><span class="meta">看賽程、地點、報名狀態與成績</span></a></li>
+      <li><a href={url('/equipment')}><span class="name">找器材與課程方案</span><span class="meta">比較球機價格，先對準目標賽事規格</span></a></li>
+      <li><a href={url('/teams')}><span class="name">找隊伍與學校</span><span class="meta">從現有隊伍與所屬單位開始接觸</span></a></li>
     </ul>
   </section>
   {GROUPS.map(([key, label]) => {
     const list = orgs.filter((o) => o.data.org_type === key);
     return list.length ? (
       <section id={key}>
-        <h2 class="group-title">{label}</h2>
-        <ul class="card-grid">
+        <div class="sec">
+        <h2>{label}</h2>
+        <ul class="names">
           {list.map((o) => (
             <li>
-              <a class="card-link" href={url(`/organizations/${o.id}`)}>
+              <a href={url(`/organizations/${o.id}`)}>
                 <span class="name">{o.data.name}</span>
                 {(o.data.country || o.data.city) && <span class="meta">{[o.data.country, o.data.city].filter(Boolean).join(' ')}</span>}
               </a>
             </li>
           ))}
         </ul>
+        </div>
       </section>
     ) : null;
   })}
-  <p class="text-muted" style="font-size:1rem;margin-top:24px">收錄以公開資料佐證有推動無人機足球之單位；不含個別選手資訊。</p>
+  <p class="note">收錄以公開資料佐證有推動無人機足球之單位；不含個別選手資訊。</p>
 </BaseLayout>

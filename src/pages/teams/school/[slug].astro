@@ -1,5 +1,6 @@
 ---
 import { getCollection } from 'astro:content';
+import Heading from '../../../components/Heading.astro';
 import BaseLayout from '../../../layouts/BaseLayout.astro';
 import Breadcrumb from '../../../components/Breadcrumb.astro';
 import { url } from '../../../lib/url';
@@ -76,8 +77,8 @@ const crumbs = breadcrumbJsonLd([
   <script type="application/ld+json" slot="head" set:html={JSON.stringify(crumbs)} />
   <Breadcrumb items={[{ name: '首頁', href: '/' }, { name: '成績反查', href: '/teams/records/' }, { name: school, href: aggHref('/teams/school/', school) }]} />
 
-  <section class="panel" style="margin-bottom:20px">
-    <h2 style="margin-top:0">名次紀錄</h2>
+  <section class="sec">
+    <h2>名次紀錄</h2>
     <ul class="data-list">
       {rows.map((r) => (
         <li>
@@ -85,22 +86,22 @@ const crumbs = breadcrumbJsonLd([
           <span class="v">
             {r.team !== school && <><strong>{r.team}</strong>　</>}
             <a href={url(`/events/${r.eventSlug}/`)}>{r.eventTitle}</a>
-            <span style="display:block;color:var(--color-text-muted);font-size:.95rem;margin-top:2px">
+            <span class="sub">
               {[r.eventStart, r.division].filter(Boolean).join('・')}
             </span>
           </span>
         </li>
       ))}
     </ul>
-    <p class="text-muted" style="margin:14px 0 0">
+    <p class="note">
       名字照原始公告抄，來源沒寫的不猜。<strong>只收隊伍名稱，不收選手與教練姓名</strong>——
       即使原始成績名單上有。全部名次見<a href={url('/events/results/')}>成績總表</a>。
     </p>
   </section>
 
   {(org || teams.length > 0 || cities.length > 0) && (
-    <section class="panel" style="margin-bottom:20px">
-      <h2 style="margin-top:0">站上的其他資料</h2>
+    <section class="sec">
+      <h2>站上的其他資料</h2>
       <ul class="data-list">
         {org && <li><span class="k">單位頁</span><span class="v"><a href={url(`/organizations/${org.id}/`)}>{org.data.name}</a></span></li>}
         {teams.map((t) => (
@@ -117,16 +118,16 @@ const crumbs = breadcrumbJsonLd([
     </section>
   )}
 
-  <section class="panel">
-    <h2 style="margin-top:0">{school}的紀錄不完整？</h2>
-    <p style="margin:0 0 14px">
+  <section class="sec">
+    <h2><Heading text={`${school}的紀錄不完整？`} /></h2>
+    <p>
       本站只收錄查得到公開成績的場次，臺灣的無人機足球成績沒有集中的公告處，很多場次到現在
       還查不到名次。手上有名單的話直接告訴我們，會標明來源與查核日期後補上——
       <strong>只收隊伍名稱，不收學生姓名</strong>。
     </p>
-    <p style="margin:0">
-      <a class="btn-action" href={url('/about/correction/')}>提供成績 →</a>
-      <a class="btn-outline" href={url('/teams/records/')} style="margin-left:10px">看全部學校與隊伍</a>
+    <p>
+      <a class="btn-action" href={url('/about/correction/')}>提供成績</a>
+      <a class="go" href={url('/teams/records/')}><span>看全部學校與隊伍</span></a>
     </p>
   </section>
 </BaseLayout>

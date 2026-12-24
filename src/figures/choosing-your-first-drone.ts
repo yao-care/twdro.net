@@ -1,6 +1,6 @@
 // 「選購第一台球機」檢查關卡流程：一顆球由左往右，依序通過 5 個檢錄門檻，
 // 每通過一關該節點打勾亮綠——全數通過才安心下手。關卡取自本篇選購重點。
-import { scaffold, drone, centerText, loop, lerp, type Sel } from './_base';
+import { TECH_INK, scaffold, drone, centerText, loop, lerp, type Sel } from './_base';
 
 type Gate = { x: number; t1: string; t2: string };
 
@@ -41,7 +41,7 @@ export default function draw(mount: HTMLElement) {
   nodeG.append('circle').attr('class', 'ring').attr('r', R)
     .attr('fill', 'var(--color-surface)').attr('stroke', 'var(--color-tech)').attr('stroke-width', 2.5);
   nodeG.append('text').attr('class', 'num').attr('y', 5).attr('text-anchor', 'middle')
-    .attr('font-size', 15).attr('font-weight', 800).attr('fill', 'var(--color-tech)').text((_, i) => String(i + 1));
+    .attr('font-size', 15).attr('font-weight', 800).attr('fill', TECH_INK).text((_, i) => String(i + 1));
   nodeG.append('path').attr('class', 'check').attr('d', 'M-8 0 L-2 7 L9 -8')
     .attr('fill', 'none').attr('stroke', 'var(--color-surface)').attr('stroke-width', 3.5)
     .attr('stroke-linecap', 'round').attr('stroke-linejoin', 'round').attr('opacity', 0);
