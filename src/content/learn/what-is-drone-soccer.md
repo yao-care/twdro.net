@@ -4,6 +4,7 @@ category: intro
 description: 無人機足球是兩隊操控球形無人機、讓前鋒穿過對方球門環得分的運動。FAI F9A-B 規則每隊 3–5 人、每局 3 分鐘、三局兩勝。一頁看懂場地、球機、得分方式、要準備的器材、臺灣賽事和入門步驟。
 order: 1
 updated_at: "2026-12-23"
+cover: match
 ---
 
 **無人機足球（Drone Soccer，又稱無人機飛球）是兩隊在網籠裡對抗的飛行運動。** 場上沒有另外一顆球，飛的「球」就是無人機：每位選手操控一台包在球形防護殼裡的小型無人機，只有指定的「前鋒」穿過對方球門環才算得分。以 [FAI F9A-B 規則](/rules/fai-f9a-b-2026/)來說，每隊場上 3–5 人、每局 3 分鐘，先贏兩局的隊伍獲勝。
@@ -16,7 +17,7 @@ updated_at: "2026-12-23"
 <div class="d3-figure" data-figure="what-is-drone-soccer" role="img" aria-label="無人機足球場地示意動畫：長 6 公尺、高 3 公尺的網籠，中線分兩半場，兩端各有一個球門環；藍、橘兩隊各操控自己的球機，只有被標記的『前鋒』能飛越對方球門環得分，得分後全隊須退回己方半場。">
   <p class="arena-fallback" style="color:var(--color-text-muted);font-size:0.9rem;padding:1rem;margin:0">場地示意動畫需要啟用 JavaScript。場地為長 6 公尺、寬 3 公尺、高 3 公尺的網籠，中線分兩半場，兩端各有一個球門環（外徑 70／內徑 40 公分）；每隊 3–5 人各操控一台球機，只有指定前鋒穿越對方球門環才得分。</p>
 </div>
-<figcaption style="font-size:0.9rem;color:var(--color-text-muted);margin-top:6px">藍、橘各為一隊，每台是一位選手的球機；虛線圈者為該隊「前鋒」。動畫循環演示：前鋒穿門得分後，全隊退回己方半場再進攻。</figcaption>
+<figcaption style="color:var(--color-text-muted);margin-top:6px">藍、橘各為一隊，每台是一位選手的球機；虛線圈者為該隊「前鋒」。動畫循環演示：前鋒穿門得分後，全隊退回己方半場再進攻。</figcaption>
 </figure>
 
 ## 規格速覽（FAI F9A-B 20 公分級）
@@ -33,6 +34,11 @@ updated_at: "2026-12-23"
 以上是 FAI F9A-B 的數字，取自站內 [FAI F9A-B 規則](/rules/fai-f9a-b-2026/)，頁內附 FAI 官方規則來源。別套規則的數字不一樣：[天穹盃](/rules/skycup-2026/)每隊上場 3 人；[FIDA Class 40](/rules/fida-2026/) 每隊上場 5 人，用直徑 40 公分的球機，場地也更大。四套規則逐項對照看[規則比較器](/rules/compare/)，備賽以該賽事簡章為準。
 
 ## 怎麼玩：一場比賽的流程
+
+<figure class="photo photo--side">
+<img src="/images/photos/pilots-behind-net-1027.webp" srcset="/images/photos/pilots-behind-net-1027.webp 1027w, /images/photos/pilots-behind-net-640.webp 640w" sizes="(min-width: 1024px) 62vw, 100vw" width="1027" height="861" alt="三位選手背對鏡頭站在藍色充氣網籠外操控球機，正前方懸著亮紫光的球門環，三台球機擠在環前" loading="lazy" decoding="async">
+<figcaption>選手站在網籠外操控，球門環懸在半空。2026 年梧棲區長盃。照片：<a href="https://www.taichung.gov.tw/8868/8872/9962/3409474" rel="noopener" target="_blank">臺中市政府</a></figcaption>
+</figure>
 
 1. **組隊、檢錄**：每隊 3–5 人，各帶一台 20 公分球機。開賽前裁判逐台檢錄，確認規格與 fail-safe（訊號中斷就自動停馬達）都合規才能上場，安全細節見 [安全須知](/learn/safety-guidelines/)。
 2. **指定前鋒**：每隊指定一名 [前鋒（Striker）](/learn/striker-explained/)，用可辨識的外觀或燈光標記出來——全場只有它穿門能得分。
@@ -54,6 +60,11 @@ updated_at: "2026-12-23"
 
 ## 在臺灣，這項運動打到哪裡了
 
+<figure class="photo photo--wide">
+<img src="/images/photos/referees-1200.webp" srcset="/images/photos/referees-1200.webp 1200w, /images/photos/referees-640.webp 640w" sizes="(min-width: 1024px) 62vw, 100vw" width="1200" height="790" alt="天穹盃比賽現場，紅、藍背心的兩位裁判站在網籠兩側，記錄員在桌前用筆電記分，球機在籠內飛行" loading="lazy" decoding="async">
+<figcaption>2025 年天穹盃中區賽，裁判與記錄臺。照片：<a href="https://www.taichung.gov.tw/8868/8872/9962/2958868" rel="noopener" target="_blank">臺中市政府</a></figcaption>
+</figure>
+
 臺灣的賽事分成官方推動和民間主辦兩類。下面是幾個代表性的系列：
 
 | 賽事系列 | 主辦 | 規格體系 |
@@ -73,6 +84,11 @@ updated_at: "2026-12-23"
 - [球機比較](/equipment/)：臺灣買得到的機型與參考售價
 
 ## 需要準備什麼器材
+
+<figure class="photo photo--side photo--left">
+<img src="/images/photos/takeoff-zone-1200.webp" srcset="/images/photos/takeoff-zone-1200.webp 1200w, /images/photos/takeoff-zone-640.webp 640w" sizes="(min-width: 1024px) 32vw, 100vw" width="1200" height="851" alt="三台藍色護殼的球機停在起飛區，地上有橘藍色的 H 停機坪標誌，前方隔著白色網子" loading="lazy" decoding="async">
+<figcaption>停在起飛區的球機。2025 年天穹盃中區賽。照片：<a href="https://www.taichung.gov.tw/8868/8872/9962/2958868" rel="noopener" target="_blank">臺中市政府</a></figcaption>
+</figure>
 
 - **球機**：先看目標賽事用哪套規則，再挑機型。[球機價格與機型比較](/equipment/)列出臺灣買得到的款式，買之前可以用[合規檢查器](/equipment/compliance-check/)比對規格。
 - **電池和充電器**：電池是消耗品，練習時要多備幾顆輪流用。

@@ -18,8 +18,13 @@
   /* logo 飛球專用色（刻意保留競技橘，獨立於綠招牌色） */
   --color-ball: oklch(72% 0.19 50);
 
+  /* 場地圖用色：橘隊沿用 --color-ball，藍隊與地墊只出現在圖解裡 */
+  --color-team-b: oklch(74% 0.12 235);
+  --color-court: oklch(36% 0.07 156);
+  --color-court-own: oklch(42% 0.085 154);
+
   /* Status */
-  --color-success: oklch(62% 0.14 150);
+  --color-success: oklch(45% 0.12 150);   /* 狀態字放在淺綠底上要看得清楚（≥4.5:1） */
   --color-success-soft: oklch(94% 0.04 150);
   --color-warning: oklch(80% 0.15 85);
   --color-danger: oklch(60% 0.19 25);
@@ -65,6 +70,15 @@
   --text-2xl: 3rem;
   --text-3xl: 3.5rem;
 
+  /* 版面字級。根字級是 24px，所以這裡的 rem 都以 24px 計；最小一階 --text-note = 18px。 */
+  --text-note: 0.75rem;                                  /* 18px：圖說、日期、標籤 */
+  --text-body: 0.8334rem;                                /* 20px：說明文字 */
+  --text-lead: clamp(0.875rem, 0.78rem + 0.5vw, 1.0833rem);   /* 21–26px */
+  --text-item: clamp(1rem, 0.9rem + 0.5vw, 1.25rem);     /* 24–30px：清單裡的名稱 */
+  --text-head: clamp(1.4167rem, 1.1rem + 1.7vw, 2.4167rem);   /* 34–58px：區塊標題 */
+  --text-hero: clamp(1.5rem, 1rem + 3.3vw, 3.4167rem);  /* 36–82px：首頁主標 */
+  --font-num: "Barlow Condensed", "Arial Narrow", var(--font-sans);
+
   /* 間距系統 */
   --space-1: 4px;  --space-2: 8px;  --space-3: 12px; --space-4: 16px;
   --space-5: 24px; --space-6: 32px; --space-7: 48px; --space-8: 64px; --space-9: 96px;
@@ -87,7 +101,7 @@
     --color-action-hover: #64c23f;
     --color-action-ink: #223a29;
     --color-ball: #f2843a;
-    --color-success: #2ea36a;
+    --color-success: #14653a;
     --color-success-soft: #e2f6ea;
     --color-warning: #e0a838;
     --color-danger: #d5432f;
@@ -101,7 +115,18 @@
     --color-text-muted-on-dark: #b3c6bb;
     --color-border: #d5ded8;
     --color-focus: #d29a3e;
+    --color-team-b: #5eb6ea;
+    --color-court: #1d4a33;
+    --color-court-own: #235d3e;
   }
+}
+
+/* 日期與比分用的窄體數字，自架、只含拉丁字元（OFL，授權見 public/fonts/） */
+@font-face {
+  font-family: "Barlow Condensed";
+  src: url("/fonts/barlow-condensed-latin-700-normal.woff2") format("woff2");
+  font-weight: 700; font-style: normal; font-display: swap;
+  unicode-range: U+0020-007E;
 }
 
 * { box-sizing: border-box; }
@@ -146,11 +171,11 @@ a:hover { color: var(--color-brand-hover); }
 .site-header {
   background: var(--color-brand-dark);
   color: var(--color-text-on-dark);
-  border-bottom: 2px solid var(--color-tech);
 }
 .site-header__inner {
   width: var(--content-w);
-  min-height: 76px;
+  min-height: 84px;
+  padding-block: 10px;
   margin-inline: auto;
   display: flex;
   align-items: center;
@@ -162,7 +187,7 @@ a:hover { color: var(--color-brand-hover); }
 .site-logo:hover { color: var(--color-text-on-dark); }
 /* 網域字身用等寬體，讀起來更像「網域」；tw 與尾 t 壓暗，dro…ne 提亮拼成 drone。 */
 .site-logo__domain { display: inline-flex; align-items: baseline; font-family: var(--font-mono); font-size: 1.45rem; font-weight: 700; line-height: 1; letter-spacing: -0.01em; }
-.site-logo__domain .dim { color: oklch(62% 0.03 152); }
+.site-logo__domain .dim { color: oklch(68% 0.03 152); }
 .site-logo__domain .word { color: var(--color-text-on-dark); }
 /* 「net」區：左側預留 . 的位置。飛球平常停在這當句點，動畫時繞 net 飛一圈再回原位。
    net 字身 z-index:1，讓球能繞到字的「後面」(z-index 0，被擋住) 與「前面」(z-index 2，蓋住字)。 */
@@ -206,23 +231,67 @@ a:hover { color: var(--color-brand-hover); }
   50%, 95% { transform: rotateX(180deg); }
   100%     { transform: rotateX(360deg); }
 }
-.site-nav { display: flex; align-items: center; gap: var(--space-5); flex-wrap: wrap; }
+/* 選單：手機是整片展開的大字清單，寬螢幕才排成一列。目前頁用球門環標示（環裡有球＝在這裡）。 */
+.site-nav-toggle {
+  display: inline-flex; align-items: center; gap: 24px;
+  min-height: 48px; padding: 0 2px; margin-left: auto;
+  background: none; border: 0; cursor: pointer;
+  color: var(--color-text-on-dark); font: inherit; font-size: var(--text-note); font-weight: 700;
+}
+.site-nav-toggle__ring { position: relative; width: 28px; height: 28px; border: 5px solid var(--color-action); border-radius: 50%; }
+.site-nav-toggle__ring::after {
+  content: ""; position: absolute; left: -17px; top: 5px; width: 8px; height: 8px; border-radius: 50%;
+  background: var(--color-ball); transition: transform 220ms ease;
+}
+.nav-open .site-nav-toggle__ring::after { transform: translateX(22px); }
+.site-nav { display: none; flex-basis: 100%; padding-bottom: 20px; }
+.nav-open .site-nav { display: block; }
 .site-nav a {
-  position: relative;
-  padding-block: 8px;
-  color: var(--color-text-muted-on-dark);
-  font-size: 1rem;
-  font-weight: 650;
-  text-decoration: none;
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 11px 0; border-top: 1px solid oklch(100% 0 0 / 0.16);
+  color: var(--color-text-on-dark); font-size: var(--text-item); font-weight: 750; line-height: 1.3; text-decoration: none;
 }
-.site-nav a:hover { color: var(--color-text-on-dark); }
-.site-nav a[aria-current="page"] { color: var(--color-text-on-dark); }
+.site-nav a[aria-current="page"] { color: var(--color-action); }
 .site-nav a[aria-current="page"]::after {
-  position: absolute; right: 0; bottom: 0; left: 0;
-  height: 3px; border-radius: 999px; background: var(--color-tech); content: "";
+  content: ""; width: 18px; height: 18px; border-radius: 50%; border: 4px solid var(--color-action);
+  background: radial-gradient(circle, var(--color-ball) 0 3px, transparent 3.5px);
 }
-/* 漢堡鈕：桌機隱藏，僅手機（≤700px）顯示 */
-.site-nav-toggle { display: none; }
+@media (min-width: 1024px) {
+  .site-nav-toggle { display: none; }
+  .site-nav { display: flex; flex-basis: auto; align-items: center; gap: clamp(16px, 2vw, 30px); padding: 0; }
+  .site-nav a { position: relative; padding: 10px 0; border: 0; font-size: var(--text-note); font-weight: 700; }
+  .site-nav a:hover { color: var(--color-action); }
+  .site-nav a[aria-current="page"]::after { position: absolute; left: 50%; bottom: -10px; translate: -50% 0; width: 14px; height: 14px; border-width: 3px; }
+}
+
+/* 連結按鈕：字後面跟一個球門環，指到時球穿過環。站上所有「往下看」的連結都用這一種。 */
+.go {
+  display: inline-flex; align-items: center; gap: 26px; min-height: 48px;
+  color: var(--color-text); font-size: var(--text-body); font-weight: 750; text-decoration: none;
+}
+.go > span { border-bottom: 3px solid var(--color-action); padding-bottom: 2px; }
+.go::after {
+  content: ""; flex: none; width: 24px; height: 24px; border-radius: 50%; border: 5px solid currentColor;
+  background: radial-gradient(circle, var(--color-ball) 0 4px, transparent 4.5px) no-repeat -17px 50% / 14px 14px;
+  background-origin: border-box; background-clip: border-box;
+}
+.go { position: relative; }
+.go::before {
+  content: ""; position: absolute; right: 28px; top: 50%; width: 9px; height: 9px; margin-top: -4.5px;
+  border-radius: 50%; background: var(--color-ball); transition: transform 220ms ease;
+}
+.go::after { background: none; }
+.go:hover { color: var(--color-text); }
+.go:hover::before, .go:focus-visible::before { transform: translateX(20.5px); }
+.on-dark .go, .on-dark .go:hover { color: var(--color-text-on-dark); }
+
+/* 照片：直角。圖說緊貼照片下緣，出處一定要看得到（政府資料開放宣告要求標示） */
+.photo { margin: 0; }
+.photo img { display: block; width: 100%; height: auto; background: var(--color-surface-muted); }
+.photo figcaption { margin-top: 10px; font-size: var(--text-note); line-height: 1.5; color: var(--color-text-muted); }
+.photo figcaption a { color: inherit; text-decoration: underline; text-underline-offset: 0.18em; }
+.on-dark .photo figcaption, .on-dark .photo figcaption a { color: var(--color-text-muted-on-dark); }
+@media (prefers-reduced-motion: reduce) { .go::before, .site-nav-toggle__ring::after { transition: none; } }
 
 /* ── 頁面標題區（深松綠漸層 hero）── */
 .page-hero {
@@ -231,6 +300,9 @@ a:hover { color: var(--color-brand-hover); }
     radial-gradient(circle at 84% 20%, oklch(80% 0.18 128 / 0.20), transparent 34%),
     linear-gradient(135deg, var(--color-brand-dark-hover), var(--color-brand-dark));
 }
+/* 深綠底上的行內連結：原本吃到全站的深綠連結色，看不清楚 */
+.page-hero p a { color: var(--color-action); text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 0.2em; }
+.page-hero p a:hover { color: var(--color-text-on-dark); }
 .page-hero__inner { width: var(--content-w); margin-inline: auto; padding-block: 56px 48px; }
 .page-hero h1 { margin: 0; }
 .page-hero p { max-width: 640px; margin: 14px 0 0; color: var(--color-text-muted-on-dark); font-size: 1.05rem; line-height: 1.7; }
@@ -293,18 +365,8 @@ a:hover { color: var(--color-brand-hover); }
 }
 .btn-outline:hover { color: var(--color-text-on-dark); background: oklch(100% 0 0 / 0.1); border-color: var(--color-tech); }
 
-/* ── 頁尾 ── */
-.site-footer {
-  color: var(--color-text-muted-on-dark);
-  background: var(--color-brand-dark);
-  border-top: 1px solid oklch(100% 0 0 / 0.08);
-}
-.site-footer__inner { width: var(--content-w); margin-inline: auto; padding-block: 40px; }
-.site-footer__brand { color: var(--color-text-on-dark); font-size: 1.05rem; font-weight: 750; }
-.site-footer__tag { color: var(--color-text-muted-on-dark); font-size: 0.9rem; margin-top: 4px; }
-.site-footer__links { display: flex; flex-wrap: wrap; gap: 10px 22px; margin-top: 18px; }
-.site-footer a { color: var(--color-text-muted-on-dark); font-size: 0.95rem; text-decoration: none; }
-.site-footer a:hover { color: var(--color-text-on-dark); }
+/* ── 頁尾（版面在 SiteFooter.astro）── */
+.site-footer { color: var(--color-text-muted-on-dark); background: var(--color-brand-dark); }
 
 /* ── 內容面板 / 資料列表 / 文章 ── */
 .panel {
@@ -350,35 +412,9 @@ a:hover { color: var(--color-brand-hover); }
 @media (max-width: 700px) {
   :root { --content-w: min(100% - 2rem, 74rem); }
   .panel { padding: 20px; }
-  .site-header__inner { min-height: auto; padding-block: 14px; gap: var(--space-3); }
+  .site-header__inner { padding-block: 10px; gap: 0 var(--space-3); }
   .event-card { grid-template-columns: 1fr; }
   .event-card__date { min-height: auto; flex-direction: row; justify-content: flex-start; gap: 10px; padding: 16px 24px; }
   .event-card__year { margin-top: 0; }
   .event-card__content { padding: 22px 24px; }
-
-  /* 手機導覽：漢堡鈕 + 直式收合選單 */
-  .site-nav-toggle {
-    display: inline-flex; flex-direction: column; justify-content: center; gap: 5px;
-    width: 44px; height: 44px; margin-left: auto; padding: 10px;
-    background: none; border: 0; cursor: pointer;
-  }
-  .site-nav-toggle__bar {
-    display: block; width: 24px; height: 2px; border-radius: 2px;
-    background: var(--color-text-on-dark); transition: transform 0.2s ease, opacity 0.2s ease;
-  }
-  .site-header__inner.nav-open .site-nav-toggle__bar:nth-child(1) { transform: translateY(7px) rotate(45deg); }
-  .site-header__inner.nav-open .site-nav-toggle__bar:nth-child(2) { opacity: 0; }
-  .site-header__inner.nav-open .site-nav-toggle__bar:nth-child(3) { transform: translateY(-7px) rotate(-45deg); }
-
-  .site-nav {
-    display: none; order: 3; flex-basis: 100%; width: 100%;
-    flex-direction: column; align-items: stretch; gap: 0; margin-top: 6px;
-  }
-  .site-header__inner.nav-open .site-nav { display: flex; }
-  .site-nav a {
-    padding: 14px 4px; font-size: 1.1rem;
-    border-top: 1px solid var(--color-brand-dark-hover);
-  }
-  .site-nav a[aria-current="page"]::after { display: none; }
-  .site-nav a[aria-current="page"] { color: var(--color-tech); }
 }

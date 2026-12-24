@@ -1,71 +1,82 @@
-// 「什麼是無人機足球」場地示意：前鋒穿越對方球門環得分後退回半場的 7 秒循環。
-// 示範 _base 共用元件的用法（goalRing／drone／strikerHalo／bezPt／lerpPt／loop…）。
-import {
-  scaffold, TEAM_A, TEAM_B,
-  goalRing, drone, strikerHalo, roundedBox, centerText,
-  bezPt, lerpPt, loop, type Pt,
-} from './_base';
+// 「什麼是無人機足球」場地側視圖：前鋒穿過對方球門環得分後退回半場的 7 秒循環。
+// 畫布寬度＝容器實際寬度，1 單位＝1px：原本固定 640 寬再縮進手機，標籤只剩 5–6px 看不到。
+// 橘隊進攻、藍隊防守，與圖說「藍、橘各為一隊」一致（原本 B 隊其實是綠色，跟圖說對不上）。
+import * as d3 from 'd3';
+import { bezPt, lerpPt, loop, goalRing, type Pt } from './_base';
+
+const A = 'var(--color-ball)';
+const B = 'oklch(52% 0.13 240)';
+const INK = 'var(--color-text)';
 
 export default function draw(mount: HTMLElement) {
-  const { d3, svg, reduce } = scaffold(mount, { W: 640, H: 300, title: 'FAI F9A-B（20 公分級）場地・側視示意' });
+  const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const W = Math.max(300, Math.round(mount.clientWidth));
+  const narrow = W < 560;
+  const m = { l: narrow ? 4 : 80, r: 4, t: 44, b: 44 };
+  const cw = W - m.l - m.r;          // 6 公尺
+  const ch = cw / 2;                 // 3 公尺，與長度同比例
+  const H = m.t + ch + m.b;
+  const X = (u: number) => m.l + (u / 6) * cw;
+  const Y = (v: number) => m.t + ch - (v / 3) * ch;
+  const r = narrow ? 11 : 18;
+  mount.innerHTML = '';
+  const svg = d3.select(mount).append('svg').attr('viewBox', `0 0 ${W} ${H}`).attr('width', '100%')
+    .style('height', 'auto').style('display', 'block').style('font-family', 'inherit').attr('role', 'img') as any;
 
-  const cage = { x: 70, y: 72, w: 500, h: 170 };
-  svg.append('rect').attr('x', cage.x).attr('y', cage.y).attr('width', cage.w).attr('height', cage.h)
-    .attr('rx', 4).attr('fill', 'none').attr('stroke', 'var(--color-text-muted)').attr('stroke-width', 2.5);
-  svg.append('line').attr('x1', 320).attr('y1', cage.y).attr('x2', 320).attr('y2', cage.y + cage.h)
-    .attr('stroke', 'var(--color-text-muted)').attr('stroke-dasharray', '6 6').attr('opacity', 0.7);
-  centerText(svg, { x: 320, y: 88, text: '中線', size: 11, fill: 'var(--color-text-muted)' });
-  centerText(svg, { x: 185, y: 234, text: 'A 隊半場', size: 12, fill: 'var(--color-text-muted)' });
-  centerText(svg, { x: 455, y: 234, text: 'B 隊半場', size: 12, fill: 'var(--color-text-muted)' });
+  const label = (x: number, y: number, t: string, anchor = 'middle', fill = INK, w = 700) =>
+    svg.append('text').attr('x', x).attr('y', y).attr('text-anchor', anchor).attr('font-size', 18)
+      .attr('font-weight', w).attr('fill', fill).text(t);
 
-  const rightRing: Pt = { x: 545, y: 140 };
-  goalRing(svg, { cx: 95, cy: 140 });
-  const rRing = goalRing(svg, { cx: rightRing.x, cy: rightRing.y });
-  [95, 545].forEach((cx) => centerText(svg, { x: cx, y: 120, text: '球門環', size: 11, fill: 'var(--color-tech)' }));
+  svg.append('rect').attr('x', X(0)).attr('y', Y(3)).attr('width', cw / 2).attr('height', ch).attr('fill', 'oklch(95% 0.035 65)');
+  svg.append('rect').attr('x', X(3)).attr('y', Y(3)).attr('width', cw / 2).attr('height', ch).attr('fill', 'oklch(95% 0.025 235)');
+  for (let i = 0.5; i < 6; i += 0.5) svg.append('line').attr('x1', X(i)).attr('x2', X(i)).attr('y1', Y(0)).attr('y2', Y(3)).attr('stroke', INK).attr('opacity', 0.09);
+  for (let i = 0.5; i < 3; i += 0.5) svg.append('line').attr('x1', X(0)).attr('x2', X(6)).attr('y1', Y(i)).attr('y2', Y(i)).attr('stroke', INK).attr('opacity', 0.09);
+  svg.append('line').attr('x1', X(3)).attr('x2', X(3)).attr('y1', Y(0)).attr('y2', Y(3)).attr('stroke', INK).attr('stroke-width', 2).attr('stroke-dasharray', '7 7');
+  svg.append('rect').attr('x', X(0)).attr('y', Y(3)).attr('width', cw).attr('height', ch).attr('fill', 'none').attr('stroke', INK).attr('stroke-width', 3);
 
-  [98, 542].forEach((cx) => {
-    roundedBox(svg, { x: cx - 20, y: 226, w: 40, h: 14, rx: 2, fill: 'var(--color-surface)', strokeWidth: 1 });
-    centerText(svg, { x: cx, y: 237, text: '起飛區', size: 9, fill: 'var(--color-text-muted)' });
-  });
+  label(X(0), m.t - 16, '橘隊半場', 'start', 'oklch(50% 0.15 50)');
+  label(X(3), m.t - 16, '中線');
+  label(X(6), m.t - 16, '藍隊半場', 'end', B);
+  label(X(3), H - 14, narrow ? '長 6 公尺，高 3 公尺' : '長 6 公尺');
+  if (!narrow) label(m.l - 14, Y(1.5), '高', 'end'), label(m.l - 14, Y(1.5) + 24, '3 公尺', 'end').attr('font-size', 18);
 
-  centerText(svg, { x: 320, y: 262, text: '◄──────── 長 6 公尺 ────────►', size: 12, fill: 'var(--color-text-muted)' });
-  svg.append('text').attr('x', 52).attr('y', 157).attr('text-anchor', 'middle').attr('font-size', 12)
-    .attr('fill', 'var(--color-text-muted)').attr('transform', 'rotate(-90 52 157)').text('高 3 公尺');
+  // 外徑 70 公分的環，側面看是窄橢圓；離地高度為示意
+  const ringRy = (0.35 / 3) * ch, ring: Pt = { x: X(5), y: Y(2.05) };
+  goalRing(svg, { cx: X(1), cy: ring.y, rx: ringRy * 0.32, ry: ringRy, color: A, width: narrow ? 5 : 8 });
+  const right = goalRing(svg, { cx: ring.x, cy: ring.y, rx: ringRy * 0.32, ry: ringRy, color: B, width: narrow ? 5 : 8 });
+  label(X(1), Y(2.05) + ringRy + 24, '球門環');
 
-  const mates = [
-    { x: 150, y: 175, team: 'a' }, { x: 200, y: 128, team: 'a' },
-    { x: 490, y: 175, team: 'b' }, { x: 440, y: 128, team: 'b' }, { x: 395, y: 160, team: 'b' },
-  ];
-  const mateSel = svg.selectAll('circle.mate').data(mates).enter().append('circle')
-    .attr('class', 'mate').attr('r', 9).attr('cx', (d) => d.x).attr('cy', (d) => d.y)
-    .attr('fill', (d) => d.team === 'a' ? TEAM_A : TEAM_B);
+  const ball = (color: string, p: Pt) => {
+    const g = svg.append('g').attr('transform', `translate(${p.x} ${p.y})`);
+    g.append('circle').attr('r', r).attr('fill', 'var(--color-surface)').attr('stroke', color).attr('stroke-width', 3.5);
+    const k = r * 0.5;
+    g.append('path').attr('d', `M${-k} ${-k * 0.7}L${k} ${k * 0.7}M${k} ${-k * 0.7}L${-k} ${k * 0.7}`).attr('stroke', color).attr('stroke-width', 3).attr('stroke-linecap', 'round');
+    return g;
+  };
+  const mates = [[1.7, 0.5, A], [2.4, 2.4, A], [4.3, 0.55, B], [4.2, 2.6, B], [5.5, 1.1, B]] as [number, number, string][];
+  const mateG = mates.map(([u, v, c]) => ({ g: ball(c, { x: X(u), y: Y(v) }), x: X(u), y: Y(v) }));
 
-  const halo = strikerHalo(svg, { x: 0, y: 0 });
-  const striker = drone(svg, { x: 0, y: 0, fill: TEAM_A });
-  const strikerLabel = centerText(svg, { x: 0, y: 0, text: '前鋒', size: 11, weight: 700 });
-  const scoreText = centerText(svg, { x: rightRing.x, y: rightRing.y - 42, text: '+1 得分', size: 18, weight: 800, fill: TEAM_B }).attr('opacity', 0);
+  const start: Pt = { x: X(2), y: Y(1.3) }, ctrl: Pt = { x: X(3.6), y: Y(1.1) }, goal: Pt = { x: ring.x, y: ring.y };
+  svg.append('path').attr('d', `M${start.x} ${start.y} Q${ctrl.x} ${ctrl.y} ${goal.x} ${goal.y}`).attr('fill', 'none')
+    .attr('stroke', A).attr('stroke-width', 3).attr('stroke-dasharray', '1 8').attr('stroke-linecap', 'round');
+  const striker = ball(A, start);
+  striker.insert('circle', ':first-child').attr('r', r + 8).attr('fill', 'none').attr('stroke', INK).attr('stroke-width', 1.8).attr('stroke-dasharray', '4 4');
+  const tag = label(0, r + 28, '前鋒');
+  striker.node()!.appendChild(tag.node());
+  const score = label(ring.x, ring.y - ringRy - 14, '得 1 分').attr('opacity', 0);
+  const place = (p: Pt) => striker.attr('transform', `translate(${p.x} ${p.y})`);
 
-  const start: Pt = { x: 200, y: 150 }, goal: Pt = { x: 532, y: 138 }, back: Pt = { x: 185, y: 158 }, ctrl: Pt = { x: 370, y: 92 };
-  const place = (p: Pt) => { striker.attr('cx', p.x).attr('cy', p.y); halo.attr('cx', p.x).attr('cy', p.y); strikerLabel.attr('x', p.x).attr('y', p.y - 20); };
-
-  if (reduce) {
-    place(bezPt(start, ctrl, goal, 0.5));
-    svg.append('path').attr('d', `M${start.x} ${start.y} Q${ctrl.x} ${ctrl.y} ${goal.x} ${goal.y}`)
-      .attr('fill', 'none').attr('stroke', 'var(--color-text-muted)').attr('stroke-width', 1.5).attr('stroke-dasharray', '5 4').attr('marker-end', 'url(#fig-arrow)');
-    centerText(svg, { x: 405, y: 108, text: '前鋒穿越對方球門環得分', size: 11, fill: 'var(--color-text-muted)' });
-    return;
-  }
-
+  if (reduce) { place(bezPt(start, ctrl, goal, 0.55)); return; }
   const ease = d3.easeCubicInOut;
   loop(reduce, 7000, (t, elapsed) => {
-    mateSel.attr('cy', (d) => d.y + 4 * Math.sin(elapsed / 700 + d.x));
-    let p: Pt, ringScale = 1, scoring = false;
-    if (t < 0.45) { p = bezPt(start, ctrl, goal, ease(t / 0.45)); }
-    else if (t < 0.58) { p = goal; ringScale = 1 + 0.28 * Math.sin((t - 0.45) / 0.13 * Math.PI); scoring = true; }
-    else if (t < 0.8) { p = lerpPt(goal, back, ease((t - 0.58) / 0.22)); }
-    else { p = back; }
-    place(p);
-    rRing.attr('transform', `translate(${rightRing.x} ${rightRing.y}) scale(1 ${ringScale}) translate(${-rightRing.x} ${-rightRing.y})`);
-    scoreText.attr('opacity', scoring ? 0.5 + 0.5 * Math.sin((t - 0.45) / 0.13 * Math.PI) : 0);
+    mateG.forEach((d) => d.g.attr('transform', `translate(${d.x} ${d.y + 4 * Math.sin(elapsed / 700 + d.x)})`));
+    let hit = 0;
+    if (t < 0.1) place(start);
+    else if (t < 0.48) place(bezPt(start, ctrl, goal, ease((t - 0.1) / 0.38)));
+    else if (t < 0.62) { place(goal); hit = Math.sin(((t - 0.48) / 0.14) * Math.PI); }
+    else if (t < 0.9) place(lerpPt(goal, start, ease((t - 0.62) / 0.28)));
+    else place(start);
+    right.attr('stroke-width', (narrow ? 5 : 8) + hit * 5);
+    score.attr('opacity', hit > 0 ? 1 : 0);
   });
 }

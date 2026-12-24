@@ -28,24 +28,17 @@ const columns = [
   </div>
 </footer>
 <style>
-  .site-footer__cols {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(9rem, 1fr));
-    gap: var(--space-5) var(--space-6);
-    margin-top: var(--space-6);
-  }
-  .site-footer__col-title {
-    font-size: var(--text-sm);
-    font-weight: 650;
-    color: var(--color-text-on-dark);
-    margin: 0 0 var(--space-2);
-  }
-  .site-footer__col .site-footer__links {
-    list-style: none;
-    margin: 0;
-    padding: 0;
-    display: flex;
-    flex-direction: column;
-    gap: var(--space-2);
+  .site-footer { border-top: 6px solid var(--color-action); }
+  .site-footer__inner { width: var(--content-w); margin-inline: auto; padding-block: 56px 40px; display: grid; gap: 40px; }
+  .site-footer__brand { margin: 0; color: var(--color-text-on-dark); font-family: var(--font-mono); font-size: var(--text-head); font-weight: 700; line-height: 1; letter-spacing: -0.02em; }
+  .site-footer__tag { margin: 14px 0 0; font-size: var(--text-body); }
+  .site-footer__cols { display: grid; grid-template-columns: 1fr 1fr; gap: 32px 24px; }
+  .site-footer__col-title { margin: 0 0 8px; color: var(--color-action); font-size: var(--text-note); font-weight: 700; }
+  .site-footer__links { list-style: none; margin: 0; padding: 0; }
+  .site-footer__links a { display: block; padding: 7px 0; color: var(--color-text-on-dark); font-size: var(--text-note); line-height: 1.4; text-decoration: none; }
+  .site-footer__links a:hover { text-decoration: underline; text-underline-offset: 0.2em; }
+  @media (min-width: 900px) {
+    .site-footer__inner { grid-template-columns: 5fr 7fr; padding-block: 80px 56px; }
+    .site-footer__cols { grid-template-columns: repeat(3, 1fr); }
   }
 </style>

@@ -1,6 +1,7 @@
 import { defineCollection } from 'astro:content';
 import { z } from 'astro/zod';
 import { glob } from 'astro/loaders';
+import { PHOTOS, type PhotoId } from './lib/photos';
 import { EVENT_STATUS, VERIFICATION, TRUST_LEVEL, RULE_SYSTEM, LEARN_CATEGORY } from './lib/enums';
 
 const sourceSchema = z.object({
@@ -273,6 +274,8 @@ const learn = defineCollection({
     // embed: 'event-series' 時指定要列哪個系列（對應 events YAML 的 event_series）。
     // 值有沒有對應賽事由 tests/learn-claims 守門——打錯字只會渲染出空表，不會 build 失敗。
     embed_series: z.string().optional(),
+    /** 頁首照片，值是 lib/photos.ts 的 id。有填的文章改用「照片頁首＋側邊目錄」版面。 */
+    cover: z.enum(Object.keys(PHOTOS) as [PhotoId, ...PhotoId[]]).optional(),
     /** 賽程表第二欄的欄位名（巡迴賽用「分站」、晉級制用「階段」）；省略時為「賽事」 */
     embed_item_label: z.string().optional(),
   }),

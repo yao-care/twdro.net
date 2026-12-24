@@ -30,12 +30,17 @@ const jsonld = breadcrumbJsonLd(
     gap: var(--space-2);
     padding: 0;
     margin: 0 0 var(--space-5);
-    font-size: var(--text-sm);
+    font-size: var(--text-note);
     color: var(--color-text-muted);
   }
   .breadcrumb li { display: flex; align-items: center; gap: var(--space-2); }
   .breadcrumb li + li::before { content: "›"; color: var(--color-text-muted); }
   .breadcrumb a { color: var(--color-link); text-decoration: none; }
   .breadcrumb a:hover { text-decoration: underline; }
-  .breadcrumb [aria-current="page"] { color: var(--color-text-muted); }
+  /* 目前頁名稱太長就截斷在同一行：全名就在正上方的標題 */
+  .breadcrumb li { flex: none; }
+  .breadcrumb li:last-child { flex: 0 1 auto; min-width: 0; }
+  .breadcrumb ol { flex-wrap: nowrap; }
+  .breadcrumb a { white-space: nowrap; }
+  .breadcrumb [aria-current="page"] { color: var(--color-text-muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 </style>

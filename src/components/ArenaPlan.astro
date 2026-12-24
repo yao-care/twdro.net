@@ -1,0 +1,82 @@
+---
+// 自繪場地圖（照 FAI F9A-B 尺寸等比例投影：護籠 6×3×3 m、球門環外徑 70／內徑 40 cm、設於底線內 1 m）。
+// FAI 規則沒有在站內資料寫明球門環離地高度，所以環的高度只是示意，圖說有註明。
+// 文字標籤用 HTML 疊在圖上而不是 SVG 文字：手機上圖會縮小，SVG 文字會跟著縮到看不清楚。
+const P = (x: number, y: number, z: number): [number, number] => [24 + x * 112 + y * 50, 452 - z * 104 - y * 38];
+const pt = (x: number, y: number, z: number) => P(x, y, z).map((n) => n.toFixed(1)).join(',');
+const poly = (...ps: [number, number, number][]) => ps.map((p) => pt(...p)).join(' ');
+const ring = (x: number, r: number, z = 2.05) =>
+  Array.from({ length: 49 }, (_, i) => {
+    const a = (i / 48) * Math.PI * 2;
+    return `${i ? 'L' : 'M'}${pt(x, 1.5 + r * Math.cos(a), z + r * Math.sin(a))}`;
+  }).join('') + 'Z';
+const net: string[] = [];
+for (let i = 0.5; i < 6; i += 0.5) net.push(`M${pt(i, 3, 0)}L${pt(i, 3, 3)}`);
+for (let i = 0.5; i < 3; i += 0.5) net.push(`M${pt(0, 3, i)}L${pt(6, 3, i)}`, `M${pt(6, 0, i)}L${pt(6, 3, i)}`, `M${pt(6, i, 0)}L${pt(6, i, 3)}`);
+const [sx, sy] = P(1.9, 1.2, 1.3);
+const [gx, gy] = P(5, 1.5, 2.05);
+const [mx, my] = P(3.6, 1.2, 3.0);
+const [bx, by] = [sx, sy]; // 得分後回到己方半場，再重新進攻
+const go = `M${sx},${sy} Q${mx},${my} ${gx},${gy}`;
+const back = `M${gx},${gy} Q${P(4.2, 0.6, 0.2).join(',')} ${bx},${by}`;
+const ours: [number, number, number][] = [[1.6, 2.6, 0.5], [2.2, 2.3, 2.2]];
+const theirs: [number, number, number][] = [[4.0, 2.3, 1.5], [4.7, 0.5, 0.7], [3.6, 2.6, 0.4]];
+---
+<figure class="plan">
+  <div class="plan__stage">
+    <svg viewBox="0 0 880 480" role="img" aria-label="無人機足球場地圖：長 6 公尺、寬 3 公尺、高 3 公尺的網籠，中線分成兩個半場，兩端各有一個球門環。橘色前鋒穿過對方球門環得分後，全隊退回己方半場。">
+      <polygon class="floor" points={poly([0, 0, 0], [6, 0, 0], [6, 3, 0], [0, 3, 0])} />
+      <polygon class="half" points={poly([0, 0, 0], [3, 0, 0], [3, 3, 0], [0, 3, 0])} />
+      <path class="net" d={net.join('')} />
+      <polyline class="line" points={poly([3, 0, 0], [3, 3, 0])} />
+      <path class="cage cage--back" d={`M${pt(0, 3, 0)}L${pt(0, 3, 3)}M${pt(0, 3, 0)}L${pt(6, 3, 0)}M${pt(0, 3, 0)}L${pt(0, 0, 0)}`} />
+      {theirs.map((d) => { const [x, y] = P(...d); return <g class="ball ball--b" transform={`translate(${x} ${y})`}><circle r="21" /><path d="M-12-8 12 8M12-8-12 8" /></g>; })}
+      {ours.map((d) => { const [x, y] = P(...d); return <g class="ball ball--a" transform={`translate(${x} ${y})`}><circle r="21" /><path d="M-12-8 12 8M12-8-12 8" /></g>; })}
+      <path class="ring ring--own" fill-rule="evenodd" d={ring(1, 0.35) + ring(1, 0.2)} />
+      <path class="route route--back" d={back} />
+      <path class="route" d={go} />
+      <path class="ring" fill-rule="evenodd" d={ring(5, 0.35) + ring(5, 0.2)} />
+      <g class="striker" style={`--sx:${sx}px;--sy:${sy}px;offset-path:path("${go} ${back.replace(/^M[^Q]+/, "")}")`}><circle r="33" class="halo" /><g class="ball ball--a"><circle r="23" /><path d="M-13-9 13 9M13-9-13 9" /></g>
+      </g>
+      <path class="cage" d={`M${pt(0, 0, 0)}L${pt(6, 0, 0)}L${pt(6, 0, 3)}L${pt(0, 0, 3)}ZM${pt(0, 0, 3)}L${pt(0, 3, 3)}L${pt(6, 3, 3)}L${pt(6, 0, 3)}M${pt(6, 3, 3)}L${pt(6, 3, 0)}L${pt(6, 0, 0)}`} />
+    </svg>
+    <span class="tag tag--len" aria-hidden="true">長 6 公尺</span>
+    <span class="tag tag--dep" aria-hidden="true">寬 3 公尺</span>
+    <span class="tag tag--hei" aria-hidden="true">高 3 公尺</span>
+    <span class="tag tag--str" aria-hidden="true">前鋒</span>
+    <span class="tag tag--goal" aria-hidden="true">對方球門環</span>
+    <span class="tag tag--mid" aria-hidden="true">中線</span>
+  </div>
+  <figcaption>依 FAI F9A-B（20 公分級）尺寸繪製，球門環高度為示意。橘、藍各為一隊，每顆球是一位選手的球機。</figcaption>
+</figure>
+<style>
+  .plan { margin: 0; }
+  .plan__stage { position: relative; }
+  svg { display: block; width: 100%; height: auto; overflow: visible; }
+  .floor { fill: var(--color-court); }
+  .half { fill: var(--color-court-own); }
+  .net { stroke: var(--color-text-on-dark); stroke-width: 1; opacity: .16; fill: none; }
+  .line { stroke: var(--color-text-on-dark); stroke-width: 4; fill: none; }
+  .cage { stroke: var(--color-text-on-dark); stroke-width: 3; fill: none; stroke-linejoin: round; }
+  .cage--back { opacity: .4; }
+  .ring { fill: var(--color-action); }
+  .ring--own { fill: var(--color-text-muted-on-dark); }
+  .route { fill: none; stroke: var(--color-action); stroke-width: 4; stroke-dasharray: 2 11; stroke-linecap: round; }
+  .route--back { stroke: var(--color-text-muted-on-dark); stroke-width: 3; }
+  .ball circle { fill: var(--color-brand-dark); stroke-width: 3; }
+  .ball path { fill: none; stroke-width: 3; stroke-linecap: round; }
+  .ball--a circle, .ball--a path { stroke: var(--color-ball); }
+  .ball--b circle, .ball--b path { stroke: var(--color-team-b); }
+  .striker { offset-rotate: 0deg; animation: fly 8s cubic-bezier(.45, 0, .55, 1) infinite; }
+  .halo { fill: var(--color-ball); opacity: .3; }
+  @keyframes fly { 0%, 8% { offset-distance: 0%; } 46%, 54% { offset-distance: 50%; } 92%, 100% { offset-distance: 100%; } }
+  .tag { position: absolute; color: var(--color-text-on-dark); font-size: var(--text-note); font-weight: 700; line-height: 1.2; white-space: nowrap; }
+  .tag--len { left: 32%; top: 96%; }
+  .tag--dep { right: 0; top: 96%; }
+  .tag--hei { left: 3.5%; top: 41%; }
+  .tag--str { left: 21%; top: 59%; color: var(--color-ball); }
+  .tag--goal { left: 60%; top: 14%; color: var(--color-action); }
+  .tag--mid { left: 44%; top: 82%; }
+  figcaption { margin-top: 2rem; color: var(--color-text-muted-on-dark); font-size: var(--text-note); line-height: 1.6; }
+  @media (prefers-reduced-motion: reduce) { .striker { animation: none; offset-distance: 25%; } }
+</style>

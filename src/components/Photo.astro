@@ -1,0 +1,12 @@
+---
+import { PHOTOS, photoSrc, photoSrcset, type PhotoId } from '../lib/photos';
+import { url } from '../lib/url';
+interface Props { id: PhotoId; sizes?: string; class?: string; note?: string; eager?: boolean; }
+const { id, sizes = '100vw', class: cls, note, eager = false } = Astro.props;
+const p = PHOTOS[id];
+---
+<figure class:list={['photo', cls]}>
+  <img src={url(photoSrc(p))} srcset={photoSrcset(p)} sizes={sizes} width={p.w} height={p.h} alt={p.alt}
+    loading={eager ? 'eager' : 'lazy'} fetchpriority={eager ? 'high' : undefined} decoding="async" />
+  <figcaption>{note ?? p.caption}。照片：<a href={p.source} rel="noopener" target="_blank">{p.credit}</a></figcaption>
+</figure>

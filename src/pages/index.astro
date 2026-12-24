@@ -1,9 +1,12 @@
 ---
 import { getCollection } from 'astro:content';
 import BaseLayout from '../layouts/BaseLayout.astro';
-import EventCard from '../components/EventCard.astro';
+import Photo from '../components/Photo.astro';
+import ArenaPlan from '../components/ArenaPlan.astro';
 import { url } from '../lib/url';
-import { isPublicEvent } from '../lib/enums';
+import { isPublicEvent, eventStatusLabel } from '../lib/enums';
+import { FINISHED_STATUSES, publishedDivisions, hasTeam, teamText, type ResultBlock } from '../lib/results';
+import { PHOTOS, photoSrc, photoSrcset } from '../lib/photos';
 import { yearOf, aggHref } from '../lib/aggregate.mjs';
 import { siteGraphJsonLd } from '../lib/jsonld';
 
@@ -20,9 +23,25 @@ const byDate = [...events].sort((a, b) => {
   return da.localeCompare(db);
 });
 const upcoming = byDate.filter((e) => (e.data.schedule.event_start ?? '') >= today && ACTIVE.includes(e.data.status));
-const next = upcoming[0] ?? events.find((e) => ACTIVE.includes(e.data.status)) ?? byDate[0];
-// 近期：即將到來的優先，補上最近的其他賽事
-const recent = [...upcoming, ...byDate.filter((e) => !upcoming.includes(e))].slice(0, 4);
+// 沒有還沒打的比賽時 next 就是 undefined，畫面改說「目前沒有」，不拿舊比賽充數。
+const next = upcoming[0];
+const nextDate = next?.data.schedule.event_start ?? '';
+const isUpcoming = upcoming.length > 0;
+// 還沒打的和已經打完的分開列。原本混在同一個「近期賽事」裡，依日期升冪補滿四筆，
+// 結果補進來的是全站最舊的 2024 年比賽。現在：已結束的另成一區，最近打完的排最前面。
+const finished = byDate
+  .filter((e) => (FINISHED_STATUSES as readonly string[]).includes(e.data.status) && e.data.schedule.event_start)
+  .reverse()
+  .slice(0, 5)
+  .map((e) => {
+    const r = e.data.results as ResultBlock | undefined;
+    const divisions = publishedDivisions(r).filter((d) => hasTeam(d.champion_team));
+    const winners = divisions.length
+      ? divisions.map((d) => ({ name: d.name ?? '', team: teamText(d.champion_team) }))
+      : hasTeam(r?.champion_team) ? [{ name: '', team: teamText(r!.champion_team) }] : [];
+    return { e, winners: winners.slice(0, 3), more: Math.max(0, winners.length - 3) };
+  });
+const md = (d: string) => d.slice(5).replace('-', '.');
 
 const news = (await getCollection('news')).sort((a, b) => b.data.date.localeCompare(a.data.date)).slice(0, 3);
 
@@ -40,16 +59,6 @@ const eventCityCount = new Set(twEvents.map((e) => e.data.schedule.city).filter(
 // 年份取自資料，不寫死。
 const eventYears = [...new Set(events.map((e) => yearOf(e.data.schedule.event_start)).filter((y): y is string => !!y))]
   .sort((a, b) => b.localeCompare(a));
-
-// 新手入門捷徑：把已索引首頁的連結權重導向旗艦教學頁與新教育文。
-const starterLinks = [
-  ['/learn/rules-overview', '規則總整理', 'FAI／FIDA／教育部／天穹盃差在哪'],
-  ['/learn/entry-cost', '入門要花多少錢', '球機、電池到報名費的成本拆解'],
-  ['/equipment', '球機價格與購買', '現售機型、參考售價與價格內容比較'],
-  ['/learn/drone-assembly-basics', '球機組裝步驟', '防護框、槳、電池走線與 fail-safe 檢查'],
-  ['/learn/age-eligibility', '幾歲可以開始玩', '各賽事的組別與參賽資格'],
-  ['/learn/taiwan-competitions-overview', '臺灣有哪些無人機足球賽事', `教育部全國賽、天穹盃與教育科技盃，${seriesCount} 個系列比規格`],
-];
 
 const tools = [
   ['/rules/compare', '規則比較器', '並排比較 FAI／FIDA／教育部賽制'],
@@ -70,148 +79,358 @@ const tools = [
   bare
 >
   <script type="application/ld+json" slot="head" set:html={JSON.stringify(siteGraph)} />
-  <section class="page-hero">
-    <div class="page-hero__inner" style="padding-block:80px 72px">
-      <p style="color:var(--color-tech);font-weight:700;letter-spacing:0.12em;margin:0 0 14px;font-size:0.95rem">TAIWAN DRONE SOCCER · 無人機足球 / 無人機飛球</p>
-      <h1 style="font-size:clamp(1.75rem,6vw,4.2rem);max-width:18ch">臺灣無人機足球的賽事、規則與器材</h1>
-      {/* 2026-10-14 用戶拍板：核心字「無人機足球」由首頁承接（Google 已經把這個字配給首頁），
+  <link slot="head" rel="preload" as="image" type="image/webp" media="(max-width: 767px)" href={url(photoSrc(PHOTOS.goalTall))} />
+  <link slot="head" rel="preload" as="image" type="image/webp" media="(min-width: 768px)" href={url(photoSrc(PHOTOS.goalWide))} imagesrcset={photoSrcset(PHOTOS.goalWide)} imagesizes="100vw" />
+
+  {/* 1. 首屏：一張真的比賽照片，直接在照片上標出網籠、球機、球門環，看圖就知道這是什麼運動。 */}
+  <section class="opening on-dark">
+    <div class="opening__photo">
+      <picture>
+        <source media="(min-width: 768px)" srcset={photoSrcset(PHOTOS.goalWide)} sizes="100vw" width={PHOTOS.goalWide.w} height={PHOTOS.goalWide.h} />
+        <img src={url(photoSrc(PHOTOS.goalTall))} width={PHOTOS.goalTall.w} height={PHOTOS.goalTall.h} alt={PHOTOS.goalWide.alt} fetchpriority="high" />
+      </picture>
+      <p class="mark mark--goal"><b>球門環</b><span>前鋒穿過去才得分</span></p>
+      <p class="mark mark--ball"><b>球機</b><span>一位選手飛一台</span></p>
+    </div>
+    <div class="opening__text">
+      <h1>臺灣無人機足球的<wbr />賽事、<wbr />規則與器材</h1>
+      <div>
+        {/* 2026-10-14 用戶拍板：核心字「無人機足球」由首頁承接（Google 已經把這個字配給首頁），
           首屏直接回答「無人機足球是什麼」；玩法細節交給 /learn/what-is-drone-soccer/。
           規格數字取自站內 FAI F9A-B 規則，改這段前先對照 /rules/fai-f9a-b-2026/。 */}
-      <p><strong>無人機足球</strong>是兩隊在網籠場地裡對抗的飛行運動：每位選手操控一台包在球形護殼裡的球機，只有該隊指定的前鋒穿過對方球門環才算得分，得分後全隊要先退回己方半場才能再進攻。以 <a href={url('/rules/fai-f9a-b-2026/')}>FAI F9A-B</a> 為例，每隊場上 3–5 人，三局兩勝、每局 3 分鐘，這是最常被問到的無人機足球比賽規則。這項運動 2016 年起源於韓國，臺灣有教育部全國賽、天穹盃、教育科技盃等系列；第一次接觸，先看<a href={url('/learn/what-is-drone-soccer/')}>無人機足球怎麼玩</a>。</p>
-      <p>在臺灣它也常被叫作<a href={url('/learn/naming-drone-soccer-vs-flyball')}>無人機飛球</a>，兩個名字指同一項運動；<a href={url('/learn/skycup-explained/')}>天穹盃無人機飛球錦標賽</a>就是用「飛球」當正式名稱的賽事。本站整理各地賽事、<a href={url('/rules/')}>無人機足球規則</a>（FAI／FIDA／教育部）、隊伍、場地與器材規格，每筆標明來源與查核日期。</p>
-      <div style="display:flex;gap:14px;flex-wrap:wrap;margin-top:28px">
-        <a class="btn-action" href={url('/events')}>查看近期賽事 →</a>
-        <a class="btn-outline" href={url('/learn')}>認識無人機足球</a>
+        <p class="opening__answer" set:html={`<strong>無人機足球</strong>是兩隊在網籠裡對抗的飛行運動，每人操控一台包在球形護殼裡的球機，只有前鋒穿過對方球門環才得分。FAI F9A-B 規則每隊 3–5 人，每局 3 分鐘，三局兩勝。`} />
+        <p class="opening__credit">{PHOTOS.goalWide.caption}。照片：<a href={PHOTOS.goalWide.source} rel="noopener" target="_blank">{PHOTOS.goalWide.credit}</a></p>
       </div>
     </div>
   </section>
 
-  <div class="page-content">
-    <section class="panel" style="margin-bottom:56px">
-      <h2>台灣無人機足球資料入口</h2>
-      <p style="margin:0 0 16px">
+  {/* 2. 下一場 */}
+  <section class="next" data-next={nextDate} data-next-last={next?.data.schedule.event_end ?? nextDate}>
+    <div class="wrap next__in">
+      <h2>下一場比賽</h2>
+      {isUpcoming && next ? (
+        <>
+          <p class="next__date"><time datetime={nextDate}>{md(nextDate)}</time><span class="next__left" hidden></span></p>
+          <div class="next__what">
+            <h3><a href={url(`/events/${next.id}`)}>{next.data.title}</a></h3>
+            <p>{[next.data.schedule.city, next.data.schedule.venue_name].filter(Boolean).join('，')}<span class="next__status">{eventStatusLabel(next.data.status)}</span></p>
+            {next.data.status === 'registration_open' && next.data.registration_url && (
+              <a class="go" href={next.data.registration_url} rel="nofollow noopener" target="_blank" data-ga-event="registration_click" data-ga-event-id={next.id} data-ga-event-title={next.data.title} data-ga-event-status={next.data.status}><span>立即報名</span></a>
+            )}
+          </div>
+        </>
+      ) : (
+        <div class="next__what next__what--none"><h3>目前沒有新的比賽公告</h3></div>
+      )}
+      <a class="go next__all" href={url('/events/calendar')}><span>賽事日曆</span></a>
+      {upcoming.length > 1 && (
+        <ul class="next__more">
+          {upcoming.slice(1, 4).map((e) => (
+            <li><time datetime={e.data.schedule.event_start}>{md(e.data.schedule.event_start!)}</time><a href={url(`/events/${e.id}`)}>{e.data.title}</a></li>
+          ))}
+        </ul>
+      )}
+    </div>
+  </section>
+
+  {/* 3. 剛打完的：只到隊名（站規鐵則 2） */}
+  <section class="wrap done">
+    <header class="done__head">
+      <h2>剛打完的比賽</h2>
+      <Photo id="judges" sizes="(min-width: 1024px) 34vw, 100vw" />
+    </header>
+    <ol class="done__list">
+      {finished.map(({ e, winners, more }) => (
+        <li>
+          <time datetime={e.data.schedule.event_start}><b>{md(e.data.schedule.event_start!)}</b><span>{yearOf(e.data.schedule.event_start)}</span></time>
+          <div>
+            <h3><a href={url(`/events/${e.id}`)}>{e.data.title}</a></h3>
+            <p class="done__place">{[e.data.schedule.city, e.data.schedule.venue_name].filter(Boolean).join('，')}</p>
+            {winners.length > 0 ? (
+              <dl>
+                {winners.map((w) => (<div><dt>{w.name ? `${w.name}冠軍` : '冠軍'}</dt><dd>{w.team}</dd></div>))}
+              </dl>
+            ) : <p class="done__none">還查不到官方公布的名次</p>}
+            {more > 0 && <p class="done__none">另有 {more} 組，見賽事頁</p>}
+          </div>
+        </li>
+      ))}
+    </ol>
+    <nav class="done__more" aria-label="更多賽事與成績">
+      <a class="go" href={url('/events')}><span>全部賽事</span></a>
+      <a class="go" href={url('/events/results')}><span>比賽成績</span></a>
+      {eventYears.map((y) => (<a class="go" href={url(aggHref('/events/year/', y))}><span>{y} 無人機足球比賽</span></a>))}
+    </nav>
+  </section>
+
+  {/* 4. 怎麼打：等比例場地圖＋原本首屏的完整說明（文字原封不動移到這裡） */}
+  <section class="play on-dark">
+    <div class="wrap play__in">
+      <h2>無人機足球怎麼打</h2>
+      <div class="play__plan"><ArenaPlan /></div>
+      <div class="play__text">
+        <p><strong>無人機足球</strong>是兩隊在網籠場地裡對抗的飛行運動：每位選手操控一台包在球形護殼裡的球機，只有該隊指定的前鋒穿過對方球門環才算得分，得分後全隊要先退回己方半場才能再進攻。以 <a href={url('/rules/fai-f9a-b-2026/')}>FAI F9A-B</a> 為例，每隊場上 3–5 人，三局兩勝、每局 3 分鐘，這是最常被問到的無人機足球比賽規則。這項運動 2016 年起源於韓國，臺灣有教育部全國賽、天穹盃、教育科技盃等系列；第一次接觸，先看<a href={url('/learn/what-is-drone-soccer/')}>無人機足球怎麼玩</a>。</p>
+        <p>在臺灣它也常被叫作<a href={url('/learn/naming-drone-soccer-vs-flyball')}>無人機飛球</a>，兩個名字指同一項運動；<a href={url('/learn/skycup-explained/')}>天穹盃無人機飛球錦標賽</a>就是用「飛球」當正式名稱的賽事。本站整理各地賽事、<a href={url('/rules/')}>無人機足球規則</a>（FAI／FIDA／教育部）、隊伍、場地與器材規格，每筆標明來源與查核日期。</p>
+      </div>
+      <nav class="play__links" aria-label="玩法與規則">
+        <a class="go" href={url('/learn/what-is-drone-soccer')}><span>無人機足球怎麼玩？新手入門</span></a>
+        <a class="go" href={url('/learn/rules-overview')}><span>規則總整理：FAI／FIDA／教育部／天穹盃差在哪</span></a>
+        <a class="go" href={url('/learn')}><span>認識無人機足球</span></a>
+      </nav>
+    </div>
+  </section>
+
+  {/* 5. 球機 */}
+  <section class="gear">
+    <Photo id="balls" class="gear__photo" sizes="(min-width: 1024px) 62vw, 100vw" />
+    <div class="gear__text">
+      <h2>球機與花費</h2>
+      <ul>
+        <li><a href={url('/equipment')}>球機價格與購買</a><span>現售機型、參考售價與價格內容比較</span></li>
+        <li><a href={url('/learn/entry-cost')}>入門要花多少錢</a><span>球機、電池到報名費的成本拆解</span></li>
+        <li><a href={url('/learn/drone-assembly-basics')}>球機組裝步驟</a><span>防護框、槳、電池走線與 fail-safe 檢查</span></li>
+        <li><a href={url('/equipment/compliance-check')}>球機合規檢查器</a><span>輸入規格初步比對是否符合</span></li>
+      </ul>
+    </div>
+  </section>
+
+  {/* 6. 資料入口 */}
+  <section class="wrap index">
+    <div class="index__text">
+      <h2>台灣無人機足球<wbr />資料入口</h2>
+      <p>
         想找台灣的比賽、球隊、練習場地或推廣單位，從這四個入口開始。本站目前整理
         <strong>{twEvents.length}</strong> 場臺灣公開賽事，涵蓋 <strong>{eventCityCount}</strong> 個已標明縣市，
         另收錄 <strong>{intlEvents.length}</strong> 場臺灣隊伍出賽的國際賽；合計 <strong>{seriesCount}</strong> 個賽事系列；
         各頁再連到規則、器材與主辦資料。
       </p>
-      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(12rem,1fr));gap:12px">
-        <a class="card-link" href={url('/events')}><span class="name">台灣無人機足球比賽</span><span class="meta">報名、賽程、日期與成績</span></a>
-        <a class="card-link" href={url('/organizations')}><span class="name">協會與推廣單位</span><span class="meta">協會、學校、政府、廠商與課程單位</span></a>
-        <a class="card-link" href={url('/teams')}><span class="name">台灣隊伍名錄</span><span class="meta">學校與俱樂部隊伍</span></a>
-        <a class="card-link" href={url('/venues')}><span class="name">練習與比賽場地</span><span class="meta">全台場館與地圖資料</span></a>
-      </div>
-      {eventYears.length > 0 && (
-        <p style="margin:16px 0 0;line-height:2">
-          <span style="font-weight:650;margin-right:.5rem">各年度比賽總表：</span>
-          {eventYears.map((y) => (
-            <><a href={url(aggHref('/events/year/', y))} style="display:inline-block;padding:.2rem .8rem;margin:0 .5rem .2rem 0;border:1px solid var(--color-border);border-radius:999px">{y} 無人機足球比賽</a></>
-          ))}
-        </p>
-      )}
-    </section>
+    </div>
+    <Photo id="arena" class="index__photo" sizes="(min-width: 1024px) 52vw, 100vw" />
+    <ul class="index__list">
+      <li><a href={url('/events')}>台灣無人機足球比賽</a><span>報名、賽程、日期與成績</span></li>
+      <li><a href={url('/teams')}>台灣隊伍名錄</a><span>學校與俱樂部隊伍</span></li>
+      <li><a href={url('/venues')}>練習與比賽場地</a><span>全台場館與地圖資料</span></li>
+      <li><a href={url('/organizations')}>協會與推廣單位</a><span>協會、學校、政府、廠商與課程單位</span></li>
+    </ul>
+  </section>
 
-    <section style="margin-bottom:56px">
-      <h2 style="margin:0 0 18px">新手從這裡開始</h2>
-      <a class="card-link" href={url('/learn/what-is-drone-soccer')} style="background:var(--color-brand-soft);border-color:var(--color-brand)">
-        <span class="name">無人機足球怎麼玩？新手入門</span>
-        <span class="meta">第一次接觸無人機足球，一次看懂場地、球機、人數與得分規則</span>
-      </a>
-      <ul class="card-grid" style="margin-top:16px">
-        {starterLinks.map(([href, name, desc]) => (
+  {/* 7. 報名前 */}
+  <section class="enter">
+    <div class="wrap enter__in">
+      <Photo id="gear" class="enter__photo" sizes="(min-width: 1024px) 46vw, 100vw" />
+      <div class="enter__text">
+        <h2>報名比賽前</h2>
+        <h3><a href={url('/learn/age-eligibility')}>幾歲可以開始玩</a></h3>
+        <p>各賽事的組別與參賽資格</p>
+        <h3><a href={url('/learn/taiwan-competitions-overview')}>臺灣有哪些無人機足球賽事</a></h3>
+        <p>教育部全國賽、天穹盃與教育科技盃，{seriesCount} 個系列比規格</p>
+      </div>
+    </div>
+  </section>
+
+  {/* 8. 消息 */}
+  {news.length > 0 && (
+    <section class="wrap news">
+      <h2>最新消息</h2>
+      <ul>
+        {news.map((n) => (
           <li>
-            <a class="card-link" href={url(href)}>
-              <span class="name">{name}</span>
-              <span class="meta">{desc}</span>
-            </a>
+            <time datetime={n.data.date}>{n.data.date.replaceAll('-', '.')}</time>
+            {n.data.source_url ? (
+              <a href={n.data.source_url} rel="nofollow noopener" target="_blank" data-ga-event="source_click" data-ga-source-type="news" data-ga-source-publisher={n.data.source_publisher ?? ''} data-ga-content-title={n.data.title}>{n.data.title}&nbsp;↗</a>
+            ) : <b>{n.data.title}</b>}
+            {n.data.source_publisher && <span>來源：{n.data.source_publisher}</span>}
           </li>
         ))}
       </ul>
+      <a class="go" href={url('/news')}><span>全部消息</span></a>
     </section>
+  )}
 
-    {next && (
-      <section style="margin-bottom:56px">
-        <h2 style="margin:0 0 18px">下一場比賽</h2>
-        <EventCard
-          id={next.id}
-          title={next.data.title}
-          status={next.data.status}
-          eventStart={next.data.schedule.event_start}
-          eventEnd={next.data.schedule.event_end}
-          city={next.data.schedule.city}
-          venue={next.data.schedule.venue_name}
-          registrationEnd={next.data.schedule.registration_end}
-          registrationUrl={next.data.registration_url}
-        />
-      </section>
-    )}
-
-    <section style="margin-bottom:56px">
-      <div style="display:flex;align-items:baseline;justify-content:space-between;gap:16px;margin-bottom:18px">
-        <h2 style="margin:0">近期賽事</h2>
-        <a href={url('/events')} style="font-weight:650">全部賽事 →</a>
-      </div>
-      <div style="display:grid;gap:18px">
-        {recent.map((e) => (
-          <EventCard
-            id={e.id}
-            title={e.data.title}
-            status={e.data.status}
-            eventStart={e.data.schedule.event_start}
-            eventEnd={e.data.schedule.event_end}
-            city={e.data.schedule.city}
-            venue={e.data.schedule.venue_name}
-            registrationEnd={e.data.schedule.registration_end}
-            registrationUrl={e.data.registration_url}
-          />
-        ))}
-      </div>
-    </section>
-
-    {news.length > 0 && (
-      <section style="margin-bottom:56px">
-        <div style="display:flex;align-items:baseline;justify-content:space-between;gap:16px;margin-bottom:18px">
-          <h2 style="margin:0">最新消息</h2>
-          <a href={url('/news')} style="font-weight:650">全部消息 →</a>
-        </div>
-        <div style="display:grid;gap:14px">
-          {news.map((n) => (
-            n.data.source_url ? (
-              <a
-                class="card-link"
-                href={n.data.source_url}
-                rel="nofollow noopener"
-                target="_blank"
-                data-ga-event="source_click"
-                data-ga-source-type="news"
-                data-ga-source-publisher={n.data.source_publisher ?? ''}
-                data-ga-content-title={n.data.title}
-              >
-                <span class="meta" style="margin-top:0">{n.data.date}</span>
-                <span class="name" style="margin-top:4px">{n.data.title} ↗</span>
-                {n.data.source_publisher && <span class="meta" style="margin-top:4px">來源：{n.data.source_publisher}</span>}
-              </a>
-            ) : (
-              <div class="card-link" style="cursor:default">
-                <span class="meta" style="margin-top:0">{n.data.date}</span>
-                <span class="name" style="margin-top:4px">{n.data.title}</span>
-              </div>
-            )
-          ))}
-        </div>
-      </section>
-    )}
-
-    <section>
-      <h2 style="margin:0 0 18px">工具與資料</h2>
-      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(15rem,1fr));gap:16px">
-        {tools.map(([href, name, desc]) => (
-          <a href={url(href)} style="display:block;background:var(--color-surface);border:1px solid var(--color-border);border-radius:14px;padding:22px 24px;text-decoration:none">
-            <span style="display:block;font-size:1.2rem;font-weight:750;color:var(--color-text)">{name}</span>
-            <span style="display:block;margin-top:6px;color:var(--color-text-muted);font-size:0.95rem">{desc}</span>
-          </a>
-        ))}
-      </div>
-    </section>
-  </div>
+  {/* 9. 工具：純文字索引，一行一個 */}
+  <section class="tools">
+    <div class="wrap">
+      <h2>工具與資料</h2>
+      <ul>
+        {tools.map(([href, name, desc]) => (<li><a href={url(href)}>{name}</a><span>{desc}</span></li>))}
+      </ul>
+    </div>
+  </section>
 </BaseLayout>
+
+<script>
+  // 站台是靜態產生的，建置日不等於閱讀日：倒數天數與「賽期已過」都在讀者端算（臺灣日期）。
+  const band = document.querySelector<HTMLElement>('.next[data-next]');
+  const left = band?.querySelector<HTMLElement>('.next__left');
+  if (band?.dataset.next && left) {
+    const today = new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Taipei' }).format(new Date());
+    const days = Math.round((Date.parse(band.dataset.next) - Date.parse(today)) / 86400000);
+    const over = (band.dataset.nextLast ?? band.dataset.next) < today;
+    left.textContent = over ? '賽期已過，資料待更新' : days > 1 ? `還有 ${days} 天` : days === 1 ? '明天' : days === 0 ? '今天' : '進行中';
+    left.hidden = false;
+  }
+</script>
+
+<style>
+  .wrap { width: var(--content-w); margin-inline: auto; }
+  h2 { margin: 0; font-size: var(--text-head); line-height: 1.15; letter-spacing: -0.02em; word-break: keep-all; overflow-wrap: anywhere; }
+  h3 { line-height: 1.35; }
+  li a, h3 a { color: var(--color-text); text-decoration: none; }
+  li a:hover, h3 a:hover { text-decoration: underline; text-decoration-color: var(--color-action); text-decoration-thickness: 4px; text-underline-offset: 0.22em; }
+  ul, ol { list-style: none; margin: 0; padding: 0; }
+  time { font-family: var(--font-num); font-weight: 700; font-variant-numeric: tabular-nums; }
+
+  /* 1 */
+  .opening { background: var(--color-brand-dark); color: var(--color-text-on-dark); }
+  .opening__photo { position: relative; overflow: hidden; }
+  .opening__photo img { display: block; width: 100%; height: auto; }
+  .mark { position: absolute; margin: 0; padding: 7px 12px 8px; background: var(--color-brand-dark); color: var(--color-text-on-dark); font-size: var(--text-note); line-height: 1.3; }
+  .mark b { display: block; color: var(--color-action); font-size: var(--text-body); }
+  .mark::before { content: ""; position: absolute; background: var(--color-action); }
+  .mark--goal { right: 0; top: 24%; white-space: nowrap; }
+  .mark--goal::before { right: 100%; top: 26px; width: 16px; height: 3px; }
+  .mark--ball { right: 0; top: 54%; }
+  .mark--ball::before { left: 62%; top: 100%; width: 3px; height: 22px; }
+  .opening__text { width: var(--content-w); margin-inline: auto; padding-block: 22px 34px; }
+  .opening h1 { margin: 0; font-size: var(--text-hero); line-height: 1.14; letter-spacing: -0.03em; word-break: keep-all; overflow-wrap: anywhere; }
+  .opening__answer { margin: 14px 0 0; font-size: var(--text-lead); line-height: 1.65; }
+  .opening__credit { margin: 14px 0 0; color: var(--color-text-muted-on-dark); font-size: var(--text-note); }
+  .opening__credit a { color: inherit; text-decoration: underline; text-underline-offset: 0.18em; }
+
+  /* 2 */
+  .next { background: var(--color-action); color: var(--color-action-ink); }
+  .next__in { padding-block: 30px 26px; }
+  .next h2 { font-size: var(--text-body); letter-spacing: 0; }
+  .next__date { display: flex; align-items: baseline; gap: 18px; margin: 4px 0 0; }
+  .next__date time { font-size: clamp(5rem, 3.5rem + 8vw, 9rem); line-height: 0.86; letter-spacing: -0.03em; }
+  .next__left { font-size: var(--text-lead); font-weight: 750; }
+  .next h3 { margin: 16px 0 0; font-size: var(--text-item); }
+  .next a, .next .go, .next a:hover { color: var(--color-action-ink); }
+  .next h3 a:hover { text-decoration-color: currentColor; }
+  .next__what p { margin: 6px 0 0; font-size: var(--text-body); line-height: 1.5; }
+  .next__status { margin-left: 12px; font-weight: 750; }
+  .next .go { margin-top: 10px; }
+  .next .go > span { border-color: currentColor; }
+  .next .go::before { background: var(--color-action-ink); }
+  .next__more { margin-top: 18px; border-top: 2px solid currentColor; }
+  .next__more li { display: flex; gap: 16px; align-items: baseline; padding-top: 12px; font-size: var(--text-body); font-weight: 700; line-height: 1.4; }
+  .next__more time { font-size: var(--text-item); }
+
+  /* 3 */
+  .done { padding-block: 64px; display: grid; gap: 28px; }
+  .done__head { display: grid; gap: 22px; }
+  .done__list > li { display: grid; grid-template-columns: 4.1rem minmax(0, 1fr); gap: 0 14px; padding-block: 20px; border-top: 2px solid var(--color-text); }
+  .done__list time b { display: block; font-size: 2rem; line-height: 0.95; letter-spacing: -0.02em; }
+  .done__list time span { font-size: var(--text-body); color: var(--color-text-muted); }
+  .done__list h3 { margin: 0; font-size: var(--text-lead); }
+  .done__place { margin: 4px 0 0; font-size: var(--text-note); color: var(--color-text-muted); line-height: 1.5; }
+  .done dl { margin: 12px 0 0; display: grid; gap: 8px; }
+  .done dt { font-size: var(--text-note); color: var(--color-text-muted); line-height: 1.4; }
+  .done dd { margin: 0; font-size: var(--text-body); font-weight: 750; line-height: 1.4; }
+  .done__none { margin: 10px 0 0; font-size: var(--text-note); color: var(--color-text-muted); }
+  .done__more { display: flex; flex-wrap: wrap; gap: 4px 32px; }
+
+  /* 4 */
+  .play { background: var(--color-brand-dark); color: var(--color-text-on-dark); overflow: hidden; }
+  .play__in { padding-block: 64px 56px; display: grid; gap: 30px; }
+  .play__text { display: grid; gap: 18px; }
+  .play__text p { margin: 0; font-size: var(--text-body); line-height: 1.8; }
+  .play__text a { color: var(--color-action); text-decoration: underline; text-underline-offset: 0.2em; }
+  .play__links { display: grid; justify-items: start; gap: 6px; }
+  .play__links .go { line-height: 1.45; }
+
+  /* 5 */
+  .gear { background: var(--color-surface); padding-bottom: 56px; }
+  :global(.gear__photo figcaption) { width: var(--content-w); margin-inline: auto; }
+  .gear__text { width: var(--content-w); margin: 34px auto 0; }
+  .gear li { padding-top: 20px; }
+  .gear li a, .index__list a { display: block; font-size: var(--text-item); font-weight: 800; line-height: 1.3; }
+  .gear li span, .index__list span { display: block; margin-top: 4px; font-size: var(--text-note); color: var(--color-text-muted); line-height: 1.5; }
+
+  /* 6 */
+  .index { padding-block: 64px; display: grid; gap: 26px; }
+  .index__text p { margin: 16px 0 0; font-size: var(--text-body); line-height: 1.8; }
+  .index__text strong { font-family: var(--font-num); font-size: 1.5em; line-height: 1; }
+  .index__list li { padding-block: 16px; border-bottom: 1px solid var(--color-border); }
+
+  /* 7 */
+  .enter { background: var(--color-brand-soft); }
+  .enter__in { padding-block: 0 48px; }
+  :global(.enter__photo) { margin-inline: calc(50% - 50vw); }
+  :global(.enter__photo figcaption) { width: var(--content-w); margin-inline: auto; }
+  .enter h2 { margin-top: 30px; }
+  .enter h3 { margin: 22px 0 0; font-size: var(--text-item); }
+  .enter p { margin: 4px 0 0; font-size: var(--text-body); color: var(--color-text-muted); line-height: 1.6; }
+
+  /* 8 */
+  .news { padding-block: 64px 48px; }
+  .news li { padding-block: 20px; border-bottom: 1px solid var(--color-border); }
+  .news time { display: block; font-size: var(--text-body); color: var(--color-text-muted); }
+  .news li a, .news li b { display: block; margin-top: 4px; font-size: var(--text-lead); font-weight: 750; line-height: 1.5; }
+  .news li span { display: block; margin-top: 6px; font-size: var(--text-note); color: var(--color-text-muted); }
+  .news > .go { margin-top: 18px; }
+
+  /* 9 */
+  .tools { background: var(--color-surface-muted); padding-block: 56px 64px; }
+  /* 手機只列名稱、兩欄排完；說明從平板寬度開始顯示 */
+  .tools ul { margin-top: 18px; display: grid; grid-template-columns: 1fr 1fr; gap: 0 20px; }
+  .tools li { padding-block: 13px; border-bottom: 1px solid var(--color-border); }
+  .tools li a { font-size: var(--text-lead); font-weight: 800; }
+  .tools li span { display: none; font-size: var(--text-note); color: var(--color-text-muted); line-height: 1.5; }
+
+  @media (min-width: 768px) {
+    .mark { padding: 10px 16px 12px; }
+    .mark--goal { right: auto; left: 36.5%; top: 26%; }
+    .mark--goal::before { right: 100%; top: 34px; width: 4vw; }
+    .mark--ball { right: 33%; top: 55%; }
+    .mark--ball::before { left: 100%; top: 34px; width: 2.6vw; height: 3px; }
+    .next__in { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 8px 40px; align-items: end; padding-block: 34px; }
+    .next__in > .next__all { grid-column: 2; margin-top: 0; justify-self: start; }
+    .next h2 { grid-column: 1 / -1; }
+    .next__date { flex-direction: column; gap: 12px; margin: 0; }
+    .next h3 { margin: 0; font-size: clamp(1.25rem, 0.8rem + 1.8vw, 2rem); }
+    .next__more { grid-column: 1 / -1; }
+    .done__list > li { grid-template-columns: 6rem minmax(0, 1fr); gap: 0 28px; padding-block: 26px; }
+    .done dl { grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 14px 24px; }
+    .play__text { grid-template-columns: 1fr 1fr; gap: 48px; }
+    .tools ul { gap: 0 48px; }
+    .tools li span { display: block; }
+    .news li { display: grid; grid-template-columns: 7rem minmax(0, 1fr); gap: 0 28px; }
+    .news li span { grid-column: 2; }
+    .news li a, .news li b { margin: 0; }
+  }
+  @media (min-width: 1024px) {
+    .mark--goal { top: 36%; }
+    .opening__text { display: grid; grid-template-columns: 7fr 6fr; gap: 24px 48px; padding-block: 34px 48px; }
+    .opening__answer { margin-top: 6px; }
+    .next__in { grid-template-columns: auto minmax(0, 1fr) auto; }
+    .next__in > .next__all { grid-column: auto; }
+    .done { grid-template-columns: minmax(0, 4fr) minmax(0, 7fr); gap: 40px 72px; padding-block: 112px; }
+    .done { grid-template-rows: auto 1fr; }
+    .done__head { grid-column: 1; grid-row: 1; }
+    .done__list { grid-column: 2; grid-row: 1 / span 2; }
+    .done__more { grid-column: 1; flex-direction: column; align-items: flex-start; }
+    .play__in { grid-template-columns: minmax(0, 4fr) minmax(0, 8fr); gap: 40px 64px; padding-block: 104px 88px; align-items: end; }
+    .play h2 { align-self: start; }
+    .play__plan { grid-column: 2; grid-row: 1 / span 2; }
+    .play__links { grid-column: 1; grid-row: 2; }
+    .play__text { grid-column: 1 / -1; margin-top: 24px; padding-top: 36px; border-top: 1px solid oklch(100% 0 0 / 0.22); }
+    .gear { display: grid; grid-template-columns: 62% minmax(0, 1fr); gap: 0 56px; padding-bottom: 0; align-items: center; }
+    :global(.gear__photo figcaption) { width: auto; margin: 10px 0 18px max(1.5rem, calc((100vw - 74rem) / 2)); }
+    .gear__text { width: auto; margin: 0 max(1.5rem, calc((100vw - 74rem) / 2)) 0 0; }
+    .index { grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); grid-template-rows: auto 1fr; gap: 0 72px; padding-block: 112px; }
+    :global(.index__photo) { grid-column: 2; grid-row: 1 / span 2; }
+    .index__list { margin-top: 28px; }
+    .enter { background: linear-gradient(to bottom, var(--color-background) 0 72px, var(--color-brand-soft) 72px); }
+    .enter__in { display: grid; grid-template-columns: 5fr 5fr; gap: 0 72px; align-items: end; padding-block: 0 64px; }
+    :global(.enter__photo) { margin: 0; }
+    :global(.enter__photo figcaption) { width: auto; }
+    .enter h2 { margin: 0 0 20px; }
+    .news { display: grid; grid-template-columns: 4fr 9fr; gap: 0 48px; padding-block: 104px 88px; }
+    .news > ul { grid-column: 2; grid-row: 1 / span 2; }
+    .news > .go { align-self: end; justify-self: start; }
+    .tools { padding-block: 88px 96px; }
+    .tools ul { margin-top: 32px; grid-template-columns: repeat(2, 1fr); gap: 0 72px; }
+    .tools li { display: grid; grid-template-columns: 11rem 1fr; gap: 20px; align-items: baseline; padding-block: 14px; border-bottom: 1px solid var(--color-border); }
+  }
+</style>
