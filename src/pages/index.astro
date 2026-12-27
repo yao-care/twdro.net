@@ -442,4 +442,46 @@ const tools = [
     .tools ul { margin-top: 32px; grid-template-columns: repeat(2, 1fr); gap: 0 72px; }
     .tools li { display: grid; grid-template-columns: 11rem 1fr; gap: 20px; align-items: baseline; padding-block: 14px; border-bottom: 1px solid var(--color-border); }
   }
+
+  /* 第一個畫面剛好一個螢幕高（用戶 2026-12-27 決定）：頁首（--bar）以下由照片補滿，標題與介紹不必捲就看得到。
+     照片會裁切，標註跟著走：先算照片鋪滿後的實際寬高（--iw、--ih），再扣掉被裁掉的部分（--px、--py 是裁切位置）。
+     螢幕高不到 500px（手機橫放）不套，照上面的一般排版捲動。字不縮到 18px 以下，放不下的整段往下排（--below）。 */
+  .opening { --bar: 96px; --below: 0px; --screen: 100vh; }
+  @supports (height: 100svh) { .opening { --screen: 100svh; } }
+  @media (min-height: 500px) {
+    .opening { --below: 254px; display: flex; flex-direction: column; min-height: calc(var(--screen) - var(--bar) + var(--below)); }
+    .opening__photo { flex: 1 1 0; min-height: 200px; container-type: size; --ratio: 1; --px: 0.5; --py: 0.95; }
+    .opening__photo > * { --iw: max(100cqw, 100cqh * var(--ratio)); --ih: max(100cqh, 100cqw / var(--ratio)); }
+    .opening__photo img { position: absolute; inset: 0; height: 100%; object-fit: cover; object-position: calc(var(--px) * 100%) calc(var(--py) * 100%); }
+    .mark--goal { top: max(8px, calc(var(--ih) * 0.24 - (var(--ih) - 100cqh) * var(--py))); }
+    .mark--ball { top: max(78px, calc(var(--ih) * 0.54 - (var(--ih) - 100cqh) * var(--py))); }
+    .opening__text { padding-block: 16px 20px; }
+    .opening h1 { font-size: clamp(1.0833rem, 4.9vh, var(--text-hero)); max-width: 8.6em; }
+    .opening__answer { margin-top: 20px; min-height: 162px; font-size: var(--text-note); line-height: 1.5; text-wrap: pretty; }
+    .opening__credit { margin-top: 18px; min-height: 54px; }
+  }
+  @media (min-height: 620px) {
+    .opening { --below: 84px; }
+    .opening__answer { margin-top: 8px; min-height: 0; }
+  }
+  @media (min-width: 768px) and (min-height: 500px) {
+    .opening { --below: 0px; }
+    .opening__photo { --ratio: 2.1843; --px: 0.36; --py: 0.8; }
+    .mark--goal { top: max(8px, calc(var(--ih) * 0.36 - (var(--ih) - 100cqh) * var(--py))); left: calc(var(--iw) * 0.365 - (var(--iw) - 100cqw) * var(--px)); }
+    .mark--goal::before { width: calc(var(--iw) * 0.04); }
+    .mark--ball { top: calc(var(--ih) * 0.55 - (var(--ih) - 100cqh) * var(--py)); right: auto; left: calc(var(--iw) * 0.67 - (var(--iw) - 100cqw) * var(--px)); translate: -100% 0; white-space: nowrap; }
+    .mark--ball::before { width: calc(var(--iw) * 0.02); }
+    .opening__text { padding-block: 22px 26px; }
+    .opening h1 { font-size: var(--text-hero); max-width: none; }
+    .opening__answer { margin-top: 6px; min-height: 0; font-size: var(--text-lead); line-height: 1.65; }
+    .opening__credit { margin-top: 14px; min-height: 0; }
+  }
+  /* 橫式電腦螢幕：照片在左、文字在右，球門環和球機才不用切 */
+  @media (min-width: 1024px) and (min-aspect-ratio: 3/2) and (min-height: 500px) {
+    .opening { flex-direction: row; }
+    .opening__photo { flex: 0 0 62%; }
+    .opening__text { flex: 1; width: auto; min-width: 0; margin: 0; padding: 24px 36px 24px clamp(28px, 3vw, 60px); grid-template-columns: 1fr; align-content: center; gap: clamp(14px, 3vh, 32px); }
+    .opening h1 { font-size: min(3.8vw, 9vh); }
+    .opening__answer { margin-top: 0; font-size: clamp(0.8rem, 1.55vw, 1.1667rem); }
+  }
 </style>
