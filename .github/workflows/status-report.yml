@@ -1,0 +1,42 @@
+# 把排程工作的成敗寫到 status 分支的 health.json，給總管看板讀；失敗當下就看得到。
+# 只放工作名稱、成敗與時間。name 要和看板設定裡的名稱完全相同，改名要兩邊一起改。
+name: 回報排程結果
+on:
+  workflow_run:
+    workflows: ['Pipeline · 縣市公告監控', 'Pipeline · 賽事公告', 'Pipeline · 政府開放資料', 'Pipeline · 國際規則監控', 'Pipeline · 新聞與主辦單位公告監看']
+    types: [completed]
+  workflow_dispatch:
+permissions:
+  actions: read     # 讀自己 repo 的執行紀錄
+  contents: write   # 只寫 status 分支，不動 main
+concurrency: { group: status-report, cancel-in-progress: false }
+jobs:
+  report:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - env:
+          GH_TOKEN: ${{ github.token }}
+          JOBS: |
+            pipeline-county.yml=縣市公告監控
+            pipeline-events.yml=賽事公告監看
+            pipeline-gov.yml=政府開放資料
+            pipeline-intl.yml=國際規則監控
+            pipeline-news.yml=新聞公告監看
+        run: |
+          set -euo pipefail
+          R="repos/$GITHUB_REPOSITORY"; : > jobs
+          while IFS='=' read -r file name; do
+            [ -n "$file" ] || continue
+            # 取消、略過的不算成敗；last_ok＝最近一次成功的結束時間
+            gh api "$R/actions/workflows/$file/runs?branch=main&status=completed&per_page=50" |
+              jq -c --arg n "$name" '[.workflow_runs[]|select(.conclusion|IN("success","failure","timed_out","startup_failure"))]
+                | if length == 0 then empty else {name:$n, ok:(.[0].conclusion=="success"), run_at:.[0].updated_at, last_ok:(map(select(.conclusion=="success"))[0].updated_at // null)} end' >> jobs
+          done <<< "$JOBS"
+          [ -s jobs ] || { echo "::error::查不到任何執行紀錄"; exit 1; }
+          jq -s '{ok:true, updated:(now|todate), max_age_hours:0, jobs:.}' jobs | tee health.json
+          gh api "$R/git/ref/heads/status" >/dev/null 2>&1 ||
+            gh api "$R/git/refs" -f ref=refs/heads/status -f sha="$GITHUB_SHA" >/dev/null
+          sha="$(gh api "$R/contents/health.json?ref=status" --jq .sha 2>/dev/null)" || sha=
+          gh api -X PUT "$R/contents/health.json" -f branch=status -f message='回報排程結果 [skip ci]' \
+            -f content="$(base64 -w0 health.json)" ${sha:+-f sha="$sha"} --jq .commit.sha
